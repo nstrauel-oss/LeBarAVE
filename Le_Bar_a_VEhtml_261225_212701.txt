@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103c36">
+<title>Le Bar à VE</title>
+
+<style>
+:root {
+font-family: system-ui,-apple-system,sans-serif;
+color: #17352f;
+background: #f1f6f3;
+}
+• { box-sizing: border-box; }
+body { margin: 0; }
+
+header {
+background: #103c36;
+color: white;
+padding: 22px 18px;
+}
+header h1 { margin: 0; font-size: 1.7rem; }
+header p { margin: 5px 0 0; color: #c4e7d9; }
+
+.wrap {
+max-width: 760px;
+margin: auto;
+padding: 18px;
+}
+.card {
+background: white;
+border-radius: 16px;
+padding: 18px;
+margin-bottom: 16px;
+box-shadow: 0 3px 14px #123b3010;
+}
+h2 { font-size: 1.1rem; margin: 0 0 14px; }
+label {
+display: block;
+font-weight: 650;
+margin: 12px 0 6px;
+}
+input, select, button { font: inherit; }
+input, select {
+width: 100%;
+padding: 12px;
+border: 1px solid #aabfb5;
+border-radius: 10px;
+background: white;
+color: #17352f;
+}
+button {
+border: 0;
+border-radius: 10px;
+padding: 11px 14px;
+font-weight: 650;
+cursor: pointer;
+background: #14765b;
+color: white;
+}
+button:disabled {
+opacity: .45;
+cursor: not-allowed;
+}
+.secondary { background: #e3eee9; color: #174d40; }
+.danger { background: #b23b3b; }
+
+.row {
+display: flex;
+gap: 10px;
+align-items: center;
+flex-wrap: wrap;
+}
+.row > * { flex: 1; }
+
+.muted { color: #61786e; font-size: .9rem; }
+.slot {
+border: 1px solid #dce8e0;
+border-radius: 12px;
+padding: 12px;
+margin: 10px 0;
+}
+.slot strong { display: block; }
+.slot .row { margin-top: 9px; }
+
+.badge { font-size: .82rem; font-weight: 650; }
+.free { color: #13704e; }
+.busy { color: #a24a24; }
+.mine { color: #1766a0; }
+.hidden { display: none !important; }
+
+#status {
+padding: 12px;
+border-radius: 10px;
+background: #e4eee8;
+margin-bottom: 14px;
+white-space: pre-wrap;
+}
+#status.error { background: #ffe6e3; color: #842d26; }
+#status.ok { background: #e0f5e8; color: #185a3a; }
+
+.toolbar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+}
+.toolbar button { flex: 0 0 auto; }
+.small { font-size: .85rem; }
+
+footer {
+text-align: center;
+color: #70847a;
+padding: 12px 18px 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap" style="padding:0">
+<h1>⚡ Le Bar à VE</h1>
+<p>Réservez votre recharge à domicile</p>
+</div>
+</header>
+
+<main class="wrap">
+
+<div id="status" role="status" aria-live="polite">
+Chargement de la configuration…
+</div>
+
+<section id="login" class="card hidden">
+<h2>Connexion</h2>
+
+<label for="user">Votre pseudo</label>
+<select id="user"></select>
+
+<label for="password">Mot de passe</label>
+<input id="password" type="password"
+autocomplete="current-password">
+
+<p><button id="connect">Se connecter</button></p>
+</section>
+
+<section id="app" class="hidden">
+
+<div class="card">
+<div class="toolbar">
+<div>Connecté : <strong id="who"></strong></div>
+<button class="secondary" id="logout">
+Déconnexion
+</button>
+</div>
+
+<label for="day">Date de réservation</label>
+<input id="day" type="date">
+
+<p class="row">
+<button class="secondary" id="prev">← Veille</button>
+<button class="secondary" id="today">Aujourd'hui</button>
+<button class="secondary" id="next">Lendemain →</button>
+</p>
+
+<div class="row">
+<button id="refresh">
+Actualiser les disponibilités
+</button>
+</div>
+
+<p class="muted small">
+Les disponibilités sont relues avant chaque modification.
+Actualisez pour voir les changements des autres utilisateurs.
+</p>
+</div>
+
+<div id="chargers"></div>
+
+<div class="card">
+<h2>Mes prochaines réservations</h2>
+<div id="mine"></div>
+</div>
+
+</section>
+</main>
+
+<footer>
+Le Bar à VE · Application familiale
+</footer>
+
+<script>
+'use strict';
+
+// ============================================================
+// CONFIGURATION
+// Modifier cette URL si le fichier de configuration change.
+// ============================================================
+
+const CONFIG_URL ='https://www.dropbox.com/scl/fi/p59j2ljtwtjhsa86h1u1v/AppChargeursVEConfig.json?rlkey=m8i6df6gb6cp3yzinljunh5zk&st=p8p6qred&dl=0';
+
+// ============================================================
+// API PANTRY
+// ============================================================
+
+const BASKET_NAME = 'ReservationList';
+const PANTRY_BASE = 'https://getpantry.cloud/apiv1/pantry/';
+
+const $` = id => document.getElementById(id);
+
+let config = null;
+let current = null;
+let records = [];
+let busy = false;
+
+// ============================================================
+// OUTILS
+// ============================================================
+
+const localDate = (d = new Date()) =>
+``${d.getFullYear()}-{String(d.getDate()).padStart(2,'0')}`;
+
+const dateShift = (s,n) => {
+let d = new Date(${s}T12:00:00`);
+d.setDate(d.getDate()+n);
+return localDate(d);
+};
+
+const msg = (text,type='') => {
+const e = `$('status');
+e.textContent = text;
+e.className = type;
+};
+
+const text = (tag,value,cls='') => {
+const e = document.createElement(tag);
+e.textContent = value;
+if(cls) e.className = cls;
+return e;
+};
+
+// ============================================================
+// VALIDATION DE LA CONFIGURATION
+// ============================================================
+
+function validate(c) {
+
+if(
+!c ||
+!Array.isArray(c.utilisateurs) ||
+c.utilisateurs.length < 2 ||
+c.utilisateurs.length > 6 ||
+!Array.isArray(c.chargeurs) ||
+c.chargeurs.length !== 2 ||
+!Array.isArray(c.creneaux) ||
+c.creneaux.length < 1 ||
+c.creneaux.length > 2 ||
+typeof c.clePantry !== 'string' ||
+!c.clePantry.trim()
+) {
+throw Error(
+'Configuration incomplète : utilisateurs (2 à 6), ' +
+'chargeurs (2), creneaux (1 à 2), clePantry requis.'
+);
+}
+
+for(const u of c.utilisateurs) {
+if(!u.pseudo || typeof u.motDePasse !== 'string')
+throw Error('Pseudo ou mot de passe manquant.');
+}
+
+for(const x of c.chargeurs) {
+if(!x.id || !x.nom)
