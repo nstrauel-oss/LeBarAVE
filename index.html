@@ -262,7 +262,7 @@
 
       <section id="netDebugCard" class="diag-card hidden" aria-live="polite">
         <div class="diag-header">
-          <strong>Diagnostic réseau Pantry</strong>
+          <strong>Diagnostic réseau Firebase</strong>
           <div class="diag-actions">
             <button id="btnCopyDiag" class="btn-small" type="button">Copier</button>
             <button id="btnHideDiag" class="btn-small" type="button">Masquer</button>
@@ -312,9 +312,13 @@
   </script>
 
   <script>
+    // =========================================================================
+    // CONFIGURATION (modifiable ici)
+    // =========================================================================
     const CONFIG_URL = "https://nstrauel-oss.github.io/LeBarAVE/AppChargeursVEConfig.json";
-    const PANTRY_APP_NAME = "AppChargeursVE";
-    const PANTRY_BASKET_NAME = "ReservationList";
+    const FIREBASE_DB_URL_FALLBACK = ""; // Ex: "https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app"
+    const FIREBASE_NODE = "AppChargeursVE/reservations";
+
     const HISTORY_RETENTION_DAYS = 365;
     const SESSION_STORAGE_KEY = "lebarave_session_user";
 
@@ -421,7 +425,8 @@
       if (!Array.isArray(cfg?.users) || cfg.users.length < 2 || cfg.users.length > 6) errors.push("users : 2 à 6 requis.");
       if (!Array.isArray(cfg?.chargers) || cfg.chargers.length !== 2) errors.push("chargers : 2 requis.");
       if (!Array.isArray(cfg?.slots) || cfg.slots.length < 1 || cfg.slots.length > 2) errors.push("slots : 1 ou 2 requis.");
-      if (!cfg?.pantryApiKey || typeof cfg.pantryApiKey !== "string") errors.push("pantryApiKey obligatoire.");
+      const dbUrl = (cfg?.firebaseDbUrl || FIREBASE_DB_URL_FALLBACK || "").trim();
+      if (!dbUrl) errors.push("firebaseDbUrl obligatoire (dans JSON ou FIREBASE_DB_URL_FALLBACK).");
       return errors;
     }
 
@@ -436,9 +441,11 @@
       return parsed;
     }
 
-    function getPantryUrl() {
-      const key = encodeURIComponent(state.config.pantryApiKey.trim());
-      return `https://getpantry.cloud/apiv1/pantry/${key}/basket/${encodeURIComponent(PANTRY_BASKET_NAME)}`;
+    function getFirebaseReservationsUrl() {
+      const base = (state.config?.firebaseDbUrl || FIREBASE_DB_URL_FALLBACK || "")
+        .trim()
+        .replace(/\/+$/, "");
+      return `${base}/${FIREBASE_NODE}.json`;
     }
 
     function purgeOldReservations(list) {
@@ -446,8 +453,15 @@
       return (Array.isArray(list) ? list : []).filter(item => item && item.date >= cutoff);
     }
 
+    function normalizeFirebaseList(rawData) {
+      if (!rawData) return [];
+      if (Array.isArray(rawData)) return rawData.filter(Boolean);
+      if (typeof rawData === "object") return Object.values(rawData).filter(Boolean);
+      return [];
+    }
+
     async function fetchReservations() {
-      const url = getPantryUrl();
+      const url = getFirebaseReservationsUrl();
       let res;
       try {
         res = await fetch(url, { cache: "no-store" });
@@ -455,34 +469,30 @@
         recordNetworkDiag({ phase: "GET", url, errorName: err?.name, errorMessage: err?.message });
         throw err;
       }
-      if (res.status === 404) return [];
       const txt = await res.text();
       if (!res.ok) {
         recordNetworkDiag({ phase: "GET", url, httpStatus: res.status, bodyPreview: txt.slice(0, 300) });
-        throw new Error(`Pantry GET ${res.status}`);
+        throw new Error(`Firebase GET ${res.status}`);
       }
-      const data = JSON.parse(txt);
-      return Array.isArray(data?.reservations) ? data.reservations : [];
+      const data = txt ? JSON.parse(txt) : null;
+      return purgeOldReservations(normalizeFirebaseList(data));
     }
 
     async function saveReservations(reservations) {
-      const url = getPantryUrl();
+      const url = getFirebaseReservationsUrl();
       const cleaned = purgeOldReservations(reservations);
-      const body = JSON.stringify({
-        app: PANTRY_APP_NAME,
-        updatedAt: new Date().toISOString(),
-        reservations: cleaned
-      });
+      const body = JSON.stringify(cleaned);
+
       let res;
       try {
         res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
           body
         });
       } catch (err) {
         recordNetworkDiag({
-          phase: "POST (text/plain)",
+          phase: "PUT",
           url,
           payloadBytes: body.length,
           errorName: err?.name,
@@ -490,16 +500,18 @@
         });
         throw err;
       }
+
       const txt = await res.text();
       if (!res.ok) {
         recordNetworkDiag({
-          phase: "POST (text/plain)",
+          phase: "PUT",
           url,
           httpStatus: res.status,
           bodyPreview: txt.slice(0, 300)
         });
-        throw new Error(`Pantry POST ${res.status}`);
+        throw new Error(`Firebase PUT ${res.status}`);
       }
+
       state.reservations = cleaned;
       state.lastSync = new Date();
       updateSyncLabel();
