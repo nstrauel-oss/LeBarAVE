@@ -19,8 +19,6 @@
       --primary-soft: #ccfbf1;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
-      --warning-soft: #fef3c7;
-      --warning-text: #92400e;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
@@ -134,11 +132,7 @@
       margin-bottom: 12px;
     }
 
-    .nav-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .nav-bar { display: flex; flex-direction: column; gap: 8px; }
 
     .nav-row {
       display: grid;
@@ -201,9 +195,7 @@
       box-shadow: var(--shadow);
     }
 
-    .day-col.is-selected {
-      border: 2px solid var(--primary);
-    }
+    .day-col.is-selected { border: 2px solid var(--primary); }
 
     .day-header {
       padding: 10px 12px;
@@ -272,25 +264,38 @@
       text-align: center;
     }
 
-    .error-box {
+    .error-box, .diag-card {
       background: #fff1f2;
       border: 1px solid #fecdd3;
       border-left: 5px solid var(--danger);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
       color: #4c0519;
+      margin-top: 12px;
     }
 
-    .error-box pre {
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .diag-actions { display: flex; gap: 6px; }
+
+    .error-box pre, .diag-card pre {
       white-space: pre-wrap;
       word-break: break-word;
       background: #ffffff;
       border: 1px solid #fda4af;
       border-radius: 8px;
       padding: 10px;
-      font-size: 0.8rem;
-      max-height: 320px;
+      font-size: 0.78rem;
+      max-height: 280px;
       overflow: auto;
+      margin: 0;
     }
 
     .status-line {
@@ -357,18 +362,25 @@
         <span id="currentUserLabel"></span>
         <span id="syncStatusLabel"></span>
       </div>
+
+      <section id="netDebugCard" class="diag-card hidden" aria-live="polite">
+        <div class="diag-header">
+          <strong>Diagnostic réseau Pantry</strong>
+          <div class="diag-actions">
+            <button id="btnCopyDiag" class="btn-small" type="button">Copier</button>
+            <button id="btnHideDiag" class="btn-small" type="button">Masquer</button>
+          </div>
+        </div>
+        <pre id="netDebugOutput"></pre>
+      </section>
     </section>
   </main>
 
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // =========================================================================
-    // URL DU FICHIER DE PARAMÉTRAGE JSON (modifiable ici)
-    // =========================================================================
     const CONFIG_URL = "https://nstrauel-oss.github.io/LeBarAVE/AppChargeursVEConfig.json";
 
-    // Paramètres Pantry fixes demandés par le cahier des charges
     const PANTRY_APP_NAME = "AppChargeursVE";
     const PANTRY_BASKET_NAME = "ReservationList";
     const HISTORY_RETENTION_DAYS = 365;
@@ -380,11 +392,16 @@
       selectedDate: toIsoDate(new Date()),
       reservations: [],
       busy: false,
-      lastSync: null
+      lastSync: null,
+      lastDiagText: ""
     };
 
     const els = {
       debugSection: document.getElementById("debugSection"),
+      netDebugCard: document.getElementById("netDebugCard"),
+      netDebugOutput: document.getElementById("netDebugOutput"),
+      btnCopyDiag: document.getElementById("btnCopyDiag"),
+      btnHideDiag: document.getElementById("btnHideDiag"),
       loginSection: document.getElementById("loginSection"),
       appSection: document.getElementById("appSection"),
       loginForm: document.getElementById("loginForm"),
@@ -406,6 +423,19 @@
       toast: document.getElementById("toast")
     };
 
+    function recordNetworkDiag(entry) {
+      const text = JSON.stringify({
+        timestamp: new Date().toISOString(),
+        origin: window.location.origin,
+        online: navigator.onLine,
+        userAgent: navigator.userAgent,
+        ...entry
+      }, null, 2);
+      state.lastDiagText = text;
+      els.netDebugOutput.textContent = text;
+      els.netDebugCard.classList.remove("hidden");
+    }
+
     function toIsoDate(date) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -415,20 +445,17 @@
 
     function addDays(isoDate, deltaDays) {
       const [y, m, d] = isoDate.split("-").map(Number);
-      const dt = new Date(y, m - 1, d + deltaDays);
-      return toIsoDate(dt);
+      return toIsoDate(new Date(y, m - 1, d + deltaDays));
     }
 
     function formatShortDate(isoDate) {
       const [y, m, d] = isoDate.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+      return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
     }
 
     function formatLongDate(isoDate) {
       const [y, m, d] = isoDate.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     }
 
     function showToast(message) {
@@ -464,28 +491,12 @@
       if (!cfg || typeof cfg !== "object") errors.push("La racine du JSON doit être un objet.");
       if (!Array.isArray(cfg?.users) || cfg.users.length < 2 || cfg.users.length > 6) {
         errors.push("users doit contenir entre 2 et 6 utilisateurs.");
-      } else {
-        cfg.users.forEach((u, i) => {
-          if (!u?.pseudo || typeof u.password !== "string") {
-            errors.push(`users[${i}] doit contenir pseudo et password (chaîne).`);
-          }
-        });
       }
       if (!Array.isArray(cfg?.chargers) || cfg.chargers.length !== 2) {
         errors.push("chargers doit contenir exactement 2 chargeurs.");
-      } else {
-        cfg.chargers.forEach((c, i) => {
-          if (!c?.id || !c?.name) errors.push(`chargers[${i}] doit contenir id et name.`);
-        });
       }
       if (!Array.isArray(cfg?.slots) || cfg.slots.length < 1 || cfg.slots.length > 2) {
         errors.push("slots doit contenir 1 ou 2 créneaux horaires.");
-      } else {
-        cfg.slots.forEach((s, i) => {
-          if (!s?.id || !s?.start || !s?.end) {
-            errors.push(`slots[${i}] doit contenir id, start et end.`);
-          }
-        });
       }
       if (!cfg?.pantryApiKey || typeof cfg.pantryApiKey !== "string") {
         errors.push("pantryApiKey est obligatoire.");
@@ -502,49 +513,20 @@
       } catch (err) {
         throw {
           title: "Impossible d'atteindre le fichier de paramétrage",
-          details: {
-            message: err.message,
-            navigatorOnline: navigator.onLine,
-            timestamp: new Date().toISOString()
-          }
+          details: { name: err.name, message: err.message, navigatorOnline: navigator.onLine }
         };
       }
-
       if (!response.ok) {
         throw {
           title: `Erreur HTTP ${response.status} lors du chargement de la configuration`,
-          details: {
-            status: response.status,
-            statusText: response.statusText,
-            bodyPreview: rawText.slice(0, 500)
-          }
+          details: { status: response.status, bodyPreview: rawText.slice(0, 500) }
         };
       }
-
-      let parsed;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch (err) {
-        throw {
-          title: "Format JSON invalide dans le fichier de paramétrage",
-          details: {
-            parseError: err.message,
-            bodyPreview: rawText.slice(0, 500)
-          }
-        };
-      }
-
+      const parsed = JSON.parse(rawText);
       const validationErrors = validateConfig(parsed);
       if (validationErrors.length > 0) {
-        throw {
-          title: "Configuration incomplète ou non conforme",
-          details: {
-            validationErrors,
-            parsedKeys: Object.keys(parsed)
-          }
-        };
+        throw { title: "Configuration non conforme", details: { validationErrors } };
       }
-
       return parsed;
     }
 
@@ -559,34 +541,70 @@
     }
 
     async function fetchReservations() {
-      const res = await fetch(getPantryUrl(), { cache: "no-store" });
-      if (res.status === 404) {
-        return [];
+      const url = getPantryUrl();
+      let res;
+      try {
+        res = await fetch(url, { cache: "no-store" });
+      } catch (err) {
+        recordNetworkDiag({
+          phase: "GET",
+          url,
+          errorName: err?.name || "Error",
+          errorMessage: err?.message || String(err),
+          likelyCause: "Blocage réseau, CORS ou extension/bloqueur"
+        });
+        throw err;
       }
+      if (res.status === 404) return [];
+      const txt = await res.text();
       if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(`Pantry GET ${res.status}: ${txt.slice(0, 200)}`);
+        recordNetworkDiag({ phase: "GET", url, httpStatus: res.status, bodyPreview: txt.slice(0, 300) });
+        throw new Error(`Pantry GET ${res.status}`);
       }
-      const data = await res.json();
+      const data = JSON.parse(txt);
       return Array.isArray(data?.reservations) ? data.reservations : [];
     }
 
     async function saveReservations(reservations) {
+      const url = getPantryUrl();
       const cleaned = purgeOldReservations(reservations);
-      const payload = {
+      const body = JSON.stringify({
         app: PANTRY_APP_NAME,
         updatedAt: new Date().toISOString(),
         reservations: cleaned
-      };
-      const res = await fetch(getPantryUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
       });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(`Pantry POST ${res.status}: ${txt.slice(0, 200)}`);
+
+      let res;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body
+        });
+      } catch (err) {
+        recordNetworkDiag({
+          phase: "POST",
+          url,
+          payloadBytes: new Blob([body]).size,
+          errorName: err?.name || "Error",
+          errorMessage: err?.message || String(err),
+          likelyCause: "Échec avant réponse HTTP (souvent CORS / preflight OPTIONS ou bloqueur)"
+        });
+        throw err;
       }
+
+      const txt = await res.text();
+      if (!res.ok) {
+        recordNetworkDiag({
+          phase: "POST",
+          url,
+          httpStatus: res.status,
+          statusText: res.statusText,
+          bodyPreview: txt.slice(0, 300)
+        });
+        throw new Error(`Pantry POST ${res.status}`);
+      }
+
       state.reservations = cleaned;
       state.lastSync = new Date();
       updateSyncLabel();
@@ -606,7 +624,6 @@
       els.loginSection.classList.remove("hidden");
       els.btnRefresh.classList.add("hidden");
       els.btnLogout.classList.add("hidden");
-
       els.userSelect.innerHTML = state.config.users
         .map(u => `<option value="${escapeHtml(u.pseudo)}">${escapeHtml(u.pseudo)}</option>`)
         .join("");
@@ -616,28 +633,16 @@
 
     function renderChargersLegend() {
       els.chargersLegend.innerHTML = state.config.chargers
-        .map(c => `
-          <div class="charger-chip">
-            <strong>${escapeHtml(c.name)}</strong>
-            <span>${escapeHtml(c.description || "")}</span>
-          </div>
-        `)
+        .map(c => `<div class="charger-chip"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.description || "")}</span></div>`)
         .join("");
     }
 
     function findBooking(date, slotId, chargerId) {
-      return state.reservations.find(
-        r => r.date === date && r.slotId === slotId && r.chargerId === chargerId
-      );
+      return state.reservations.find(r => r.date === date && r.slotId === slotId && r.chargerId === chargerId);
     }
 
     function renderAgenda() {
-      const days = [
-        addDays(state.selectedDate, -1),
-        state.selectedDate,
-        addDays(state.selectedDate, 1)
-      ];
-
+      const days = [addDays(state.selectedDate, -1), state.selectedDate, addDays(state.selectedDate, 1)];
       els.selectedDateBanner.textContent = `Jour sélectionné : ${formatLongDate(state.selectedDate)}`;
       els.currentUserLabel.textContent = `Connecté : ${state.currentUser}`;
       updateSyncLabel();
@@ -645,13 +650,11 @@
       els.agendaGrid.innerHTML = days.map((date, idx) => {
         const isSelected = idx === 1;
         const badge = idx === 0 ? "Veille" : idx === 1 ? "Sélectionné" : "Lendemain";
-
         const slotsHtml = state.config.slots.map(slot => {
           const chargersHtml = state.config.chargers.map(charger => {
             const booking = findBooking(date, slot.id, charger.id);
             let statusHtml = `<span class="booking-status">Disponible</span>`;
             let actionHtml = `<button class="btn-primary btn-small" data-action="book" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Réserver</button>`;
-
             if (booking) {
               if (booking.user === state.currentUser) {
                 statusHtml = `<span class="booking-status booking-mine">Réservé par vous</span>`;
@@ -661,41 +664,11 @@
                 actionHtml = "";
               }
             }
-
-            return `
-              <div class="charger-row">
-                <div class="charger-meta">
-                  <div class="charger-name">${escapeHtml(charger.name)}</div>
-                  ${statusHtml}
-                </div>
-                ${actionHtml}
-              </div>
-            `;
+            return `<div class="charger-row"><div class="charger-meta"><div class="charger-name">${escapeHtml(charger.name)}</div>${statusHtml}</div>${actionHtml}</div>`;
           }).join("");
-
-          return `
-            <div class="slot-block">
-              <div class="slot-label">
-                <span>${escapeHtml(slot.label || slot.id)}</span>
-                <span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)}</span>
-              </div>
-              ${chargersHtml}
-            </div>
-          `;
+          return `<div class="slot-block"><div class="slot-label"><span>${escapeHtml(slot.label || slot.id)}</span><span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)}</span></div>${chargersHtml}</div>`;
         }).join("");
-
-        return `
-          <div class="day-col ${isSelected ? "is-selected" : ""}">
-            <div class="day-header">
-              <div>
-                <div class="day-title">${escapeHtml(formatShortDate(date))}</div>
-                <div class="day-sub">${date}</div>
-              </div>
-              <span class="day-sub">${badge}</span>
-            </div>
-            ${slotsHtml}
-          </div>
-        `;
+        return `<div class="day-col ${isSelected ? "is-selected" : ""}"><div class="day-header"><div><div class="day-title">${escapeHtml(formatShortDate(date))}</div><div class="day-sub">${date}</div></div><span class="day-sub">${badge}</span></div>${slotsHtml}</div>`;
       }).join("");
     }
 
@@ -717,42 +690,25 @@
     async function handleAgendaAction(e) {
       const btn = e.target.closest("button[data-action]");
       if (!btn || state.busy) return;
-
       const { action, date, slot, charger } = btn.dataset;
       state.busy = true;
       renderAgenda();
-
       try {
-        // Relecture fraîche avant modification pour réduire les conflits
         const latest = await fetchReservations();
-        const existingIndex = latest.findIndex(
-          r => r.date === date && r.slotId === slot && r.chargerId === charger
-        );
-
+        const existingIndex = latest.findIndex(r => r.date === date && r.slotId === slot && r.chargerId === charger);
         if (action === "book") {
           if (existingIndex !== -1) {
             state.reservations = latest;
             showToast(`Déjà réservé par ${latest[existingIndex].user}`);
             return;
           }
-          latest.push({
-            date,
-            slotId: slot,
-            chargerId: charger,
-            user: state.currentUser,
-            createdAt: new Date().toISOString()
-          });
+          latest.push({ date, slotId: slot, chargerId: charger, user: state.currentUser, createdAt: new Date().toISOString() });
           await saveReservations(latest);
           showToast("Réservation enregistrée");
         } else if (action === "cancel") {
-          if (existingIndex === -1) {
+          if (existingIndex === -1 || latest[existingIndex].user !== state.currentUser) {
             state.reservations = latest;
-            showToast("Réservation déjà absente");
-            return;
-          }
-          if (latest[existingIndex].user !== state.currentUser) {
-            state.reservations = latest;
-            showToast("Vous ne pouvez annuler que vos réservations");
+            showToast("Action impossible");
             return;
           }
           latest.splice(existingIndex, 1);
@@ -780,9 +736,7 @@
     function bindEvents() {
       els.loginForm.addEventListener("submit", e => {
         e.preventDefault();
-        const pseudo = els.userSelect.value;
-        const password = els.passwordInput.value;
-        const match = state.config.users.find(u => u.pseudo === pseudo && u.password === password);
+        const match = state.config.users.find(u => u.pseudo === els.userSelect.value && u.password === els.passwordInput.value);
         if (!match) {
           els.loginError.textContent = "Pseudo ou mot de passe incorrect.";
           return;
@@ -798,13 +752,22 @@
         renderLogin();
       });
 
+      els.btnHideDiag.addEventListener("click", () => els.netDebugCard.classList.add("hidden"));
+      els.btnCopyDiag.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(state.lastDiagText);
+          showToast("Diagnostic copié");
+        } catch {
+          showToast("Copie manuelle requise");
+        }
+      });
+
       els.btnRefresh.addEventListener("click", () => refreshReservations(true));
       els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -7); renderAgenda(); });
       els.btnPrevDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -1); renderAgenda(); });
       els.btnToday.addEventListener("click", () => { state.selectedDate = toIsoDate(new Date()); renderAgenda(); });
       els.btnNextDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 1); renderAgenda(); });
       els.btnNextWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 7); renderAgenda(); });
-
       els.agendaGrid.addEventListener("click", handleAgendaAction);
     }
 
@@ -812,20 +775,4 @@
       els.debugSection.classList.add("hidden");
       try {
         state.config = await loadConfig();
-        const savedPseudo = sessionStorage.getItem(SESSION_STORAGE_KEY);
-        if (savedPseudo && state.config.users.some(u => u.pseudo === savedPseudo)) {
-          state.currentUser = savedPseudo;
-          enterApp();
-        } else {
-          renderLogin();
-        }
-      } catch (err) {
-        showDebugError(err.title || "Erreur de chargement", err.details || { message: String(err) });
-      }
-    }
-
-    bindEvents();
-    init();
-  </script>
-</body>
-</html>
+        const savedPseudo = sessionStorage.getItem(SESSION_STORAGE_KEY
