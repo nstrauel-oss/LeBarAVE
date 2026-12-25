@@ -468,17 +468,36 @@
     async function saveReservations(reservations) {
       const url = getPantryUrl();
       const cleaned = purgeOldReservations(reservations);
-      const body = JSON.stringify({ app: PANTRY_APP_NAME, updatedAt: new Date().toISOString(), reservations: cleaned });
+      const body = JSON.stringify({
+        app: PANTRY_APP_NAME,
+        updatedAt: new Date().toISOString(),
+        reservations: cleaned
+      });
       let res;
       try {
-        res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body
+        });
       } catch (err) {
-        recordNetworkDiag({ phase: "POST", url, payloadBytes: body.length, errorName: err?.name, errorMessage: err?.message });
+        recordNetworkDiag({
+          phase: "POST (text/plain)",
+          url,
+          payloadBytes: body.length,
+          errorName: err?.name,
+          errorMessage: err?.message
+        });
         throw err;
       }
       const txt = await res.text();
       if (!res.ok) {
-        recordNetworkDiag({ phase: "POST", url, httpStatus: res.status, bodyPreview: txt.slice(0, 300) });
+        recordNetworkDiag({
+          phase: "POST (text/plain)",
+          url,
+          httpStatus: res.status,
+          bodyPreview: txt.slice(0, 300)
+        });
         throw new Error(`Pantry POST ${res.status}`);
       }
       state.reservations = cleaned;
