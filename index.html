@@ -57,12 +57,7 @@
       gap: 8px;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     button {
       font: inherit;
@@ -73,12 +68,9 @@
       background: var(--surface);
       color: var(--text);
       font-weight: 600;
-      transition: transform 0.05s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
-    button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-ghost {
@@ -88,18 +80,10 @@
       padding: 7px 10px;
       font-size: 0.85rem;
     }
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: #fecaca;
-    }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .btn-small { padding: 6px 9px; font-size: 0.82rem; border-radius: 8px; }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px;
-    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 12px; }
 
     .card {
       background: var(--surface);
@@ -112,15 +96,9 @@
 
     .auth-card { max-width: 420px; margin: 28px auto; }
 
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: #334155;
-    }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
 
-    select, input[type="password"], input[type="text"] {
+    select, input[type="password"] {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid #cbd5e1;
@@ -133,18 +111,8 @@
     }
 
     .nav-bar { display: flex; flex-direction: column; gap: 8px; }
-
-    .nav-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-    }
-
-    .nav-row button {
-      padding: 8px 6px;
-      font-size: 0.84rem;
-      border-color: var(--border);
-    }
+    .nav-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .nav-row button { padding: 8px 6px; font-size: 0.84rem; border-color: var(--border); }
 
     .selected-date-banner {
       text-align: center;
@@ -174,75 +142,22 @@
     .charger-chip strong { display: block; font-size: 0.95rem; }
     .charger-chip span { font-size: 0.82rem; color: var(--muted); }
 
-    .agenda-scroll {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: var(--radius);
-    }
+    .agenda-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); }
+    .agenda-grid { display: grid; grid-template-columns: repeat(3, minmax(250px, 1fr)); gap: 10px; min-width: 760px; }
 
-    .agenda-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(250px, 1fr));
-      gap: 10px;
-      min-width: 760px;
-    }
-
-    .day-col {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-
+    .day-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
     .day-col.is-selected { border: 2px solid var(--primary); }
-
-    .day-header {
-      padding: 10px 12px;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .day-col.is-selected .day-header {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-
+    .day-header { padding: 10px 12px; background: var(--surface-alt); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .day-col.is-selected .day-header { background: var(--primary-soft); color: var(--primary-dark); }
     .day-title { font-weight: 700; font-size: 0.95rem; }
     .day-sub { font-size: 0.78rem; color: var(--muted); }
 
-    .slot-block {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    .slot-block { padding: 10px 12px; border-bottom: 1px solid var(--border); }
     .slot-block:last-child { border-bottom: none; }
+    .slot-label { font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 8px; display: flex; justify-content: space-between; }
 
-    .slot-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .charger-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      margin-bottom: 6px;
-    }
+    .charger-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 6px; }
     .charger-row:last-child { margin-bottom: 0; }
-
-    .charger-meta { min-width: 0; }
     .charger-name { font-size: 0.84rem; font-weight: 700; }
     .booking-status { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .booking-mine { color: var(--primary-dark); font-weight: 700; }
@@ -259,7 +174,6 @@
       border-radius: 999px;
       font-size: 0.9rem;
       z-index: 50;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
       max-width: 92vw;
       text-align: center;
     }
@@ -274,15 +188,7 @@
       margin-top: 12px;
     }
 
-    .diag-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
+    .diag-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .diag-actions { display: flex; gap: 6px; }
 
     .error-box pre, .diag-card pre {
@@ -298,16 +204,7 @@
       margin: 0;
     }
 
-    .status-line {
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    .status-line { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -379,8 +276,43 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const CONFIG_URL = "https://nstrauel-oss.github.io/LeBarAVE/AppChargeursVEConfig.json";
+    function showFatalError(title, details) {
+      var dbg = document.getElementById("debugSection");
+      var login = document.getElementById("loginSection");
+      var app = document.getElementById("appSection");
+      if (login) login.classList.add("hidden");
+      if (app) app.classList.add("hidden");
+      if (!dbg) return;
+      dbg.classList.remove("hidden");
+      dbg.textContent = "";
+      var h2 = document.createElement("h2");
+      h2.textContent = "Erreur : " + title;
+      h2.style.margin = "0 0 8px 0";
+      h2.style.fontSize = "1.05rem";
+      var pre = document.createElement("pre");
+      pre.textContent = typeof details === "string" ? details : JSON.stringify(details, null, 2);
+      dbg.appendChild(h2);
+      dbg.appendChild(pre);
+    }
 
+    window.onerror = function (message, source, lineno, colno, error) {
+      showFatalError("Script interrompu", {
+        message: String(message),
+        source: String(source),
+        line: lineno,
+        column: colno,
+        stack: error && error.stack ? String(error.stack) : ""
+      });
+    };
+
+    window.addEventListener("unhandledrejection", function (event) {
+      var reason = event && event.reason;
+      showFatalError("Promesse rejetée", reason && reason.stack ? reason.stack : String(reason));
+    });
+  </script>
+
+  <script>
+    const CONFIG_URL = "https://nstrauel-oss.github.io/LeBarAVE/AppChargeursVEConfig.json";
     const PANTRY_APP_NAME = "AppChargeursVE";
     const PANTRY_BASKET_NAME = "ReservationList";
     const HISTORY_RETENTION_DAYS = 365;
@@ -422,6 +354,16 @@
       btnNextWeek: document.getElementById("btnNextWeek"),
       toast: document.getElementById("toast")
     };
+
+    function readSessionUser() {
+      try { return sessionStorage.getItem(SESSION_STORAGE_KEY); } catch (_) { return null; }
+    }
+    function writeSessionUser(val) {
+      try {
+        if (val) sessionStorage.setItem(SESSION_STORAGE_KEY, val);
+        else sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (_) {}
+    }
 
     function recordNetworkDiag(entry) {
       const text = JSON.stringify({
@@ -465,19 +407,6 @@
       showToast._timer = setTimeout(() => els.toast.classList.add("hidden"), 2800);
     }
 
-    function showDebugError(title, details) {
-      els.loginSection.classList.add("hidden");
-      els.appSection.classList.add("hidden");
-      els.debugSection.classList.remove("hidden");
-      els.debugSection.innerHTML = `
-        <h2 style="margin:0 0 8px 0;font-size:1.05rem;">❌ ${escapeHtml(title)}</h2>
-        <p style="margin:0 0 8px 0;font-size:0.9rem;">URL configurée : <code>${escapeHtml(CONFIG_URL)}</code></p>
-        <pre>${escapeHtml(JSON.stringify(details, null, 2))}</pre>
-        <button id="btnRetryConfig" class="btn-primary" style="margin-top:10px;" type="button">Réessayer</button>
-      `;
-      document.getElementById("btnRetryConfig").addEventListener("click", init);
-    }
-
     function escapeHtml(str) {
       return String(str ?? "")
         .replaceAll("&", "&amp;")
@@ -489,44 +418,21 @@
     function validateConfig(cfg) {
       const errors = [];
       if (!cfg || typeof cfg !== "object") errors.push("La racine du JSON doit être un objet.");
-      if (!Array.isArray(cfg?.users) || cfg.users.length < 2 || cfg.users.length > 6) {
-        errors.push("users doit contenir entre 2 et 6 utilisateurs.");
-      }
-      if (!Array.isArray(cfg?.chargers) || cfg.chargers.length !== 2) {
-        errors.push("chargers doit contenir exactement 2 chargeurs.");
-      }
-      if (!Array.isArray(cfg?.slots) || cfg.slots.length < 1 || cfg.slots.length > 2) {
-        errors.push("slots doit contenir 1 ou 2 créneaux horaires.");
-      }
-      if (!cfg?.pantryApiKey || typeof cfg.pantryApiKey !== "string") {
-        errors.push("pantryApiKey est obligatoire.");
-      }
+      if (!Array.isArray(cfg?.users) || cfg.users.length < 2 || cfg.users.length > 6) errors.push("users : 2 à 6 requis.");
+      if (!Array.isArray(cfg?.chargers) || cfg.chargers.length !== 2) errors.push("chargers : 2 requis.");
+      if (!Array.isArray(cfg?.slots) || cfg.slots.length < 1 || cfg.slots.length > 2) errors.push("slots : 1 ou 2 requis.");
+      if (!cfg?.pantryApiKey || typeof cfg.pantryApiKey !== "string") errors.push("pantryApiKey obligatoire.");
       return errors;
     }
 
     async function loadConfig() {
       const urlWithBust = `${CONFIG_URL}${CONFIG_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
-      let response, rawText;
-      try {
-        response = await fetch(urlWithBust, { cache: "no-store" });
-        rawText = await response.text();
-      } catch (err) {
-        throw {
-          title: "Impossible d'atteindre le fichier de paramétrage",
-          details: { name: err.name, message: err.message, navigatorOnline: navigator.onLine }
-        };
-      }
-      if (!response.ok) {
-        throw {
-          title: `Erreur HTTP ${response.status} lors du chargement de la configuration`,
-          details: { status: response.status, bodyPreview: rawText.slice(0, 500) }
-        };
-      }
+      const res = await fetch(urlWithBust, { cache: "no-store" });
+      const rawText = await res.text();
+      if (!res.ok) throw new Error(`Config HTTP ${res.status} : ${rawText.slice(0, 300)}`);
       const parsed = JSON.parse(rawText);
-      const validationErrors = validateConfig(parsed);
-      if (validationErrors.length > 0) {
-        throw { title: "Configuration non conforme", details: { validationErrors } };
-      }
+      const errs = validateConfig(parsed);
+      if (errs.length) throw new Error("Config invalide : " + errs.join(", "));
       return parsed;
     }
 
@@ -546,13 +452,7 @@
       try {
         res = await fetch(url, { cache: "no-store" });
       } catch (err) {
-        recordNetworkDiag({
-          phase: "GET",
-          url,
-          errorName: err?.name || "Error",
-          errorMessage: err?.message || String(err),
-          likelyCause: "Blocage réseau, CORS ou extension/bloqueur"
-        });
+        recordNetworkDiag({ phase: "GET", url, errorName: err?.name, errorMessage: err?.message });
         throw err;
       }
       if (res.status === 404) return [];
@@ -568,43 +468,19 @@
     async function saveReservations(reservations) {
       const url = getPantryUrl();
       const cleaned = purgeOldReservations(reservations);
-      const body = JSON.stringify({
-        app: PANTRY_APP_NAME,
-        updatedAt: new Date().toISOString(),
-        reservations: cleaned
-      });
-
+      const body = JSON.stringify({ app: PANTRY_APP_NAME, updatedAt: new Date().toISOString(), reservations: cleaned });
       let res;
       try {
-        res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body
-        });
+        res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
       } catch (err) {
-        recordNetworkDiag({
-          phase: "POST",
-          url,
-          payloadBytes: new Blob([body]).size,
-          errorName: err?.name || "Error",
-          errorMessage: err?.message || String(err),
-          likelyCause: "Échec avant réponse HTTP (souvent CORS / preflight OPTIONS ou bloqueur)"
-        });
+        recordNetworkDiag({ phase: "POST", url, payloadBytes: body.length, errorName: err?.name, errorMessage: err?.message });
         throw err;
       }
-
       const txt = await res.text();
       if (!res.ok) {
-        recordNetworkDiag({
-          phase: "POST",
-          url,
-          httpStatus: res.status,
-          statusText: res.statusText,
-          bodyPreview: txt.slice(0, 300)
-        });
+        recordNetworkDiag({ phase: "POST", url, httpStatus: res.status, bodyPreview: txt.slice(0, 300) });
         throw new Error(`Pantry POST ${res.status}`);
       }
-
       state.reservations = cleaned;
       state.lastSync = new Date();
       updateSyncLabel();
@@ -612,9 +488,7 @@
 
     function updateSyncLabel() {
       const count = state.reservations.length;
-      const time = state.lastSync
-        ? state.lastSync.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-        : "—";
+      const time = state.lastSync ? state.lastSync.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
       els.syncStatusLabel.textContent = `Synchro : ${time} (${count} rés.)`;
     }
 
@@ -624,9 +498,7 @@
       els.loginSection.classList.remove("hidden");
       els.btnRefresh.classList.add("hidden");
       els.btnLogout.classList.add("hidden");
-      els.userSelect.innerHTML = state.config.users
-        .map(u => `<option value="${escapeHtml(u.pseudo)}">${escapeHtml(u.pseudo)}</option>`)
-        .join("");
+      els.userSelect.innerHTML = state.config.users.map(u => `<option value="${escapeHtml(u.pseudo)}">${escapeHtml(u.pseudo)}</option>`).join("");
       els.passwordInput.value = "";
       els.loginError.textContent = "";
     }
@@ -664,7 +536,7 @@
                 actionHtml = "";
               }
             }
-            return `<div class="charger-row"><div class="charger-meta"><div class="charger-name">${escapeHtml(charger.name)}</div>${statusHtml}</div>${actionHtml}</div>`;
+            return `<div class="charger-row"><div><div class="charger-name">${escapeHtml(charger.name)}</div>${statusHtml}</div>${actionHtml}</div>`;
           }).join("");
           return `<div class="slot-block"><div class="slot-label"><span>${escapeHtml(slot.label || slot.id)}</span><span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)}</span></div>${chargersHtml}</div>`;
         }).join("");
@@ -697,20 +569,12 @@
         const latest = await fetchReservations();
         const existingIndex = latest.findIndex(r => r.date === date && r.slotId === slot && r.chargerId === charger);
         if (action === "book") {
-          if (existingIndex !== -1) {
-            state.reservations = latest;
-            showToast(`Déjà réservé par ${latest[existingIndex].user}`);
-            return;
-          }
+          if (existingIndex !== -1) { state.reservations = latest; showToast(`Déjà réservé par ${latest[existingIndex].user}`); return; }
           latest.push({ date, slotId: slot, chargerId: charger, user: state.currentUser, createdAt: new Date().toISOString() });
           await saveReservations(latest);
           showToast("Réservation enregistrée");
         } else if (action === "cancel") {
-          if (existingIndex === -1 || latest[existingIndex].user !== state.currentUser) {
-            state.reservations = latest;
-            showToast("Action impossible");
-            return;
-          }
+          if (existingIndex === -1 || latest[existingIndex].user !== state.currentUser) { state.reservations = latest; showToast("Action impossible"); return; }
           latest.splice(existingIndex, 1);
           await saveReservations(latest);
           showToast("Réservation annulée");
@@ -737,29 +601,17 @@
       els.loginForm.addEventListener("submit", e => {
         e.preventDefault();
         const match = state.config.users.find(u => u.pseudo === els.userSelect.value && u.password === els.passwordInput.value);
-        if (!match) {
-          els.loginError.textContent = "Pseudo ou mot de passe incorrect.";
-          return;
-        }
+        if (!match) { els.loginError.textContent = "Pseudo ou mot de passe incorrect."; return; }
         state.currentUser = match.pseudo;
-        sessionStorage.setItem(SESSION_STORAGE_KEY, match.pseudo);
+        writeSessionUser(match.pseudo);
         enterApp();
       });
 
-      els.btnLogout.addEventListener("click", () => {
-        state.currentUser = null;
-        sessionStorage.removeItem(SESSION_STORAGE_KEY);
-        renderLogin();
-      });
-
+      els.btnLogout.addEventListener("click", () => { state.currentUser = null; writeSessionUser(null); renderLogin(); });
       els.btnHideDiag.addEventListener("click", () => els.netDebugCard.classList.add("hidden"));
       els.btnCopyDiag.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(state.lastDiagText);
-          showToast("Diagnostic copié");
-        } catch {
-          showToast("Copie manuelle requise");
-        }
+        try { await navigator.clipboard.writeText(state.lastDiagText); showToast("Diagnostic copié"); }
+        catch { showToast("Copie manuelle requise"); }
       });
 
       els.btnRefresh.addEventListener("click", () => refreshReservations(true));
@@ -772,7 +624,22 @@
     }
 
     async function init() {
-      els.debugSection.classList.add("hidden");
       try {
         state.config = await loadConfig();
-        const savedPseudo = sessionStorage.getItem(SESSION_STORAGE_KEY
+        const savedPseudo = readSessionUser();
+        if (savedPseudo && state.config.users.some(u => u.pseudo === savedPseudo)) {
+          state.currentUser = savedPseudo;
+          enterApp();
+        } else {
+          renderLogin();
+        }
+      } catch (err) {
+        showFatalError("Chargement impossible", err && err.stack ? err.stack : String(err));
+      }
+    }
+
+    bindEvents();
+    init();
+  </script>
+</body>
+</html>
