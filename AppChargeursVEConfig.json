@@ -1,31 +1,35 @@
 {
-"utilisateurs": [
-{"pseudo": "Alice", "motDePasse": "1234"},
-{"pseudo": "Bob", "motDePasse": "5678"}
- ],
-"chargeurs": [
-{
-"id": "C1",
-"nom": "Chargeur 1",
-"description": "Garage"
-},
-{
-"id": "C2",
-"nom": "Chargeur 2",
-"description": "Extérieur"
-}
- ],
-"creneaux": [
-{
-"id": "S1",
-"debut": "08:00",
-"fin": "14:00"
-},
-{
-"id": "S2",
-"debut": "14:00",
-"fin": "20:00"
-}
- ],
-"clePantry": "80f8681e-952f-43c1-acfb-48e3e385eed9"
+  "pantryApiKey": "80f8681e-952f-43c1-acfb-48e3e385eed9",
+  "users": [
+    { "pseudo": "Nicolas", "password": "ve1" },
+    { "pseudo": "Camille", "password": "ve2" },
+    { "pseudo": "Lucas", "password": "ve3" },
+    { "pseudo": "Emma", "password": "ve4" }
+  ],
+  "chargers": [
+    {
+      "id": "chargeur-1",
+      "name": "Borne Garage",
+      "description": "Wallbox 7,4 kW monophasé - Câble T2 attaché"
+    },
+    {
+      "id": "chargeur-2",
+      "name": "Borne Extérieure",
+      "description": "Wallbox 11 kW triphasé - Prise T2S"
+    }
+  ],
+  "slots": [
+    {
+      "id": "creneau-1",
+      "label": "Journée",
+      "start": "08:00",
+      "end": "19:00"
+    },
+    {
+      "id": "creneau-2",
+      "label": "Nuit",
+      "start": "19:00",
+      "end": "08:00"
+    }
+  ]
 }
