@@ -1,5 +1,5 @@
 {
-  "firebaseDbUrl": "https://console.firebase.google.com/project/appchargeursve/database/appchargeursve-default-rtdb/data/~2F?fb_gclid=Cj0KCQiAxbjZBhCtARIsAKOx9-6vICvFjNTAV2NqggyaeN6QepTjwMzJoFT-PAsMED_Y6VZLK81E7egaAtBfEALw_wcB&fb_utm_campaign=Cloud-SS-DR-Firebase-FY26-global-gsem-1713590&fb_utm_content=text-ad&fb_utm_medium=cpc&fb_utm_source=google&fb_utm_term=KW_firebase%20realtime%20database",
+  "firebaseDbUrl": "https://appchargeursve-default-rtdb.europe-west1.firebasedatabase.app",
   "users": [
     { "pseudo": "Nicolas", "password": "ve1" },
     { "pseudo": "Camille", "password": "ve2" },
