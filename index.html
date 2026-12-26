@@ -270,7 +270,7 @@
     .charger-max-kwh {
       flex: 0 0 auto;
       font-size: 0.68rem;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -778,7 +778,7 @@
         minimumFractionDigits: 1,
         maximumFractionDigits: 1
       });
-      return `(${formatted} kWh max.)`;
+      return `(+${formatted} kWh max.)`;
     }
 
     // Compare l'instant présent à la fin réelle du créneau, en tenant compte des créneaux qui passent minuit.
