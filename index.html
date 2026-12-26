@@ -17,6 +17,12 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --primary-soft: #ccfbf1;
+      --charger-0: #0f766e;
+      --charger-0-soft: #f0fdfa;
+      --charger-0-border: #99f6e4;
+      --charger-1: #0284c7;
+      --charger-1-soft: #f0f9ff;
+      --charger-1-border: #bae6fd;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
       --radius: 14px;
@@ -70,7 +76,7 @@
       font-weight: 600;
     }
 
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-ghost {
@@ -83,7 +89,7 @@
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .btn-small { padding: 6px 9px; font-size: 0.82rem; border-radius: 8px; }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 12px; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 12px; }
 
     .card {
       background: var(--surface);
@@ -126,39 +132,110 @@
 
     .chargers-legend {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
       margin-bottom: 12px;
     }
 
     .charger-chip {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 9px 12px;
+      border-left: 5px solid var(--charger-color, var(--primary));
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
     }
-    .charger-chip:nth-child(2) { border-left-color: #0284c7; }
-    .charger-chip strong { display: block; font-size: 0.95rem; }
-    .charger-chip span { font-size: 0.82rem; color: var(--muted); }
+    .charger-chip strong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+      color: var(--charger-color, var(--primary));
+    }
+    .charger-chip strong::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--charger-color, var(--primary));
+      flex: 0 0 auto;
+    }
+    .charger-chip span {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
 
-    .agenda-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); }
-    .agenda-grid { display: grid; grid-template-columns: repeat(3, minmax(250px, 1fr)); gap: 10px; min-width: 760px; }
+    .agenda-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius);
+      padding-bottom: 4px;
+    }
 
-    .day-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-    .day-col.is-selected { border: 2px solid var(--primary); }
-    .day-header { padding: 10px 12px; background: var(--surface-alt); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .day-col.is-selected .day-header { background: var(--primary-soft); color: var(--primary-dark); }
+    .agenda-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(250px, 280px);
+      gap: 10px;
+      width: max-content;
+    }
+
+    .day-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .day-col.is-selected {
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+    }
+
+    .day-header {
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .day-col.is-selected .day-header {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
     .day-title { font-weight: 700; font-size: 0.95rem; }
     .day-sub { font-size: 0.78rem; color: var(--muted); }
 
     .slot-block { padding: 10px 12px; border-bottom: 1px solid var(--border); }
     .slot-block:last-child { border-bottom: none; }
-    .slot-label { font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .slot-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
 
-    .charger-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 6px; }
+    .charger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--charger-soft, var(--surface-alt));
+      border: 1px solid var(--charger-border, var(--border));
+      border-left: 4px solid var(--charger-color, var(--primary));
+      margin-bottom: 6px;
+    }
     .charger-row:last-child { margin-bottom: 0; }
-    .charger-name { font-size: 0.84rem; font-weight: 700; }
+    .charger-name { font-size: 0.84rem; font-weight: 700; color: var(--charger-color, var(--text)); }
     .booking-status { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .booking-mine { color: var(--primary-dark); font-weight: 700; }
     .booking-other { color: #b45309; font-weight: 600; }
@@ -240,20 +317,20 @@
     <section id="appSection" class="hidden">
       <div class="card nav-bar">
         <div class="nav-row">
-          <button id="btnPrevWeek" type="button">« Sem.</button>
+          <button id="btnPrevWeek" type="button">« -7j</button>
           <button id="btnPrevDay" type="button">‹ Jour</button>
           <button id="btnToday" type="button">Auj.</button>
           <button id="btnNextDay" type="button">Jour ›</button>
-          <button id="btnNextWeek" type="button">Sem. »</button>
+          <button id="btnNextWeek" type="button">+7j »</button>
         </div>
         <div id="selectedDateBanner" class="selected-date-banner"></div>
       </div>
 
-      <div id="chargersLegend" class="chargers-legend"></div>
-
-      <div class="agenda-scroll">
+      <div id="agendaScroll" class="agenda-scroll">
         <div id="agendaGrid" class="agenda-grid"></div>
       </div>
+
+      <div id="chargersLegend" class="chargers-legend"></div>
 
       <div class="status-line">
         <span id="currentUserLabel"></span>
@@ -312,21 +389,24 @@
   </script>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION (modifiable ici)
-    // =========================================================================
     const CONFIG_URL = "https://nstrauel-oss.github.io/LeBarAVE/AppChargeursVEConfig.json";
-    const FIREBASE_DB_URL_FALLBACK = ""; // Ex: "https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app"
+    const FIREBASE_DB_URL_FALLBACK = "";
     const FIREBASE_NODE = "AppChargeursVE/reservations";
 
     const HISTORY_RETENTION_DAYS = 365;
+    const RANGE_DAYS = 7;
     const SESSION_STORAGE_KEY = "lebarave_session_user";
+
+    const CHARGER_PALETTE = [
+      { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4" },
+      { color: "#0284c7", soft: "#f0f9ff", border: "#bae6fd" }
+    ];
 
     const state = {
       config: null,
       currentUser: null,
       selectedDate: toIsoDate(new Date()),
-      reservations: [],
+      reservationsByKey: {},
       busy: false,
       lastSync: null,
       lastDiagText: ""
@@ -345,6 +425,7 @@
       passwordInput: document.getElementById("passwordInput"),
       loginError: document.getElementById("loginError"),
       chargersLegend: document.getElementById("chargersLegend"),
+      agendaScroll: document.getElementById("agendaScroll"),
       agendaGrid: document.getElementById("agendaGrid"),
       selectedDateBanner: document.getElementById("selectedDateBanner"),
       currentUserLabel: document.getElementById("currentUserLabel"),
@@ -389,9 +470,26 @@
       return `${y}-${m}-${d}`;
     }
 
+    function isoToYyyymmdd(isoDate) {
+      return String(isoDate || "").replaceAll("-", "");
+    }
+
+    function makeBookingKey(isoDate, slotId, chargerId) {
+      return `${isoToYyyymmdd(isoDate)}_${slotId}_${chargerId}`;
+    }
+
     function addDays(isoDate, deltaDays) {
       const [y, m, d] = isoDate.split("-").map(Number);
       return toIsoDate(new Date(y, m - 1, d + deltaDays));
+    }
+
+    function clampSelectedDate(isoDate) {
+      const today = toIsoDate(new Date());
+      const minDate = addDays(today, -RANGE_DAYS);
+      const maxDate = addDays(today, RANGE_DAYS);
+      if (isoDate < minDate) return minDate;
+      if (isoDate > maxDate) return maxDate;
+      return isoDate;
     }
 
     function formatShortDate(isoDate) {
@@ -426,7 +524,7 @@
       if (!Array.isArray(cfg?.chargers) || cfg.chargers.length !== 2) errors.push("chargers : 2 requis.");
       if (!Array.isArray(cfg?.slots) || cfg.slots.length < 1 || cfg.slots.length > 2) errors.push("slots : 1 ou 2 requis.");
       const dbUrl = (cfg?.firebaseDbUrl || FIREBASE_DB_URL_FALLBACK || "").trim();
-      if (!dbUrl) errors.push("firebaseDbUrl obligatoire (dans JSON ou FIREBASE_DB_URL_FALLBACK).");
+      if (!dbUrl) errors.push("firebaseDbUrl obligatoire.");
       return errors;
     }
 
@@ -441,26 +539,63 @@
       return parsed;
     }
 
-    function getFirebaseReservationsUrl() {
+    function getFirebaseBaseUrl() {
       const base = (state.config?.firebaseDbUrl || FIREBASE_DB_URL_FALLBACK || "")
         .trim()
         .replace(/\/+$/, "");
-      return `${base}/${FIREBASE_NODE}.json`;
+      return `${base}/${FIREBASE_NODE}`;
     }
 
-    function purgeOldReservations(list) {
-      const cutoff = addDays(toIsoDate(new Date()), -HISTORY_RETENTION_DAYS);
-      return (Array.isArray(list) ? list : []).filter(item => item && item.date >= cutoff);
+    function getFirebaseReservationsUrl(key = null) {
+      const base = getFirebaseBaseUrl();
+      if (key) return `${base}/${encodeURIComponent(key)}.json`;
+      return `${base}.json`;
     }
 
-    function normalizeFirebaseList(rawData) {
-      if (!rawData) return [];
-      if (Array.isArray(rawData)) return rawData.filter(Boolean);
-      if (typeof rawData === "object") return Object.values(rawData).filter(Boolean);
-      return [];
+    function getCutoffIsoDate() {
+      return addDays(toIsoDate(new Date()), -HISTORY_RETENTION_DAYS);
     }
 
-    async function fetchReservations() {
+    function normalizeReservationsMap(rawData) {
+      const map = {};
+      if (!rawData) return map;
+
+      if (Array.isArray(rawData)) {
+        rawData.forEach(item => {
+          if (item && item.date && item.slotId && item.chargerId) {
+            map[makeBookingKey(item.date, item.slotId, item.chargerId)] = item;
+          }
+        });
+        return map;
+      }
+
+      if (typeof rawData === "object") {
+        Object.entries(rawData).forEach(([key, item]) => {
+          if (!item || typeof item !== "object") return;
+          const normalizedKey = item.date && item.slotId && item.chargerId
+            ? makeBookingKey(item.date, item.slotId, item.chargerId)
+            : key;
+          map[normalizedKey] = item;
+        });
+      }
+      return map;
+    }
+
+    function purgeExpiredEntries(map) {
+      const cutoff = getCutoffIsoDate();
+      const cleaned = {};
+      const expiredKeys = [];
+      Object.entries(map).forEach(([key, item]) => {
+        if (!item || !item.date || item.date < cutoff) {
+          expiredKeys.push(key);
+        } else {
+          cleaned[key] = item;
+        }
+      });
+      return { cleaned, expiredKeys };
+    }
+
+    async function fetchReservationsMap() {
       const url = getFirebaseReservationsUrl();
       let res;
       try {
@@ -475,14 +610,28 @@
         throw new Error(`Firebase GET ${res.status}`);
       }
       const data = txt ? JSON.parse(txt) : null;
-      return purgeOldReservations(normalizeFirebaseList(data));
+      return normalizeReservationsMap(data);
     }
 
-    async function saveReservations(reservations) {
-      const url = getFirebaseReservationsUrl();
-      const cleaned = purgeOldReservations(reservations);
-      const body = JSON.stringify(cleaned);
+    async function deleteFirebaseKey(key) {
+      const url = getFirebaseReservationsUrl(key);
+      let res;
+      try {
+        res = await fetch(url, { method: "DELETE" });
+      } catch (err) {
+        recordNetworkDiag({ phase: "DELETE", url, key, errorName: err?.name, errorMessage: err?.message });
+        throw err;
+      }
+      const txt = await res.text();
+      if (!res.ok) {
+        recordNetworkDiag({ phase: "DELETE", url, key, httpStatus: res.status, bodyPreview: txt.slice(0, 300) });
+        throw new Error(`Firebase DELETE ${res.status}`);
+      }
+    }
 
+    async function putFirebaseBooking(key, booking) {
+      const url = getFirebaseReservationsUrl(key);
+      const body = JSON.stringify(booking);
       let res;
       try {
         res = await fetch(url, {
@@ -491,35 +640,29 @@
           body
         });
       } catch (err) {
-        recordNetworkDiag({
-          phase: "PUT",
-          url,
-          payloadBytes: body.length,
-          errorName: err?.name,
-          errorMessage: err?.message
-        });
+        recordNetworkDiag({ phase: "PUT", url, key, payloadBytes: body.length, errorName: err?.name, errorMessage: err?.message });
         throw err;
       }
-
       const txt = await res.text();
       if (!res.ok) {
-        recordNetworkDiag({
-          phase: "PUT",
-          url,
-          httpStatus: res.status,
-          bodyPreview: txt.slice(0, 300)
-        });
+        recordNetworkDiag({ phase: "PUT", url, key, httpStatus: res.status, bodyPreview: txt.slice(0, 300) });
         throw new Error(`Firebase PUT ${res.status}`);
       }
+    }
 
-      state.reservations = cleaned;
-      state.lastSync = new Date();
-      updateSyncLabel();
+    async function purgeExpiredOnServer(map) {
+      const { cleaned, expiredKeys } = purgeExpiredEntries(map);
+      if (expiredKeys.length > 0) {
+        await Promise.all(expiredKeys.map(k => deleteFirebaseKey(k)));
+      }
+      return cleaned;
     }
 
     function updateSyncLabel() {
-      const count = state.reservations.length;
-      const time = state.lastSync ? state.lastSync.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+      const count = Object.keys(state.reservationsByKey).length;
+      const time = state.lastSync
+        ? state.lastSync.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        : "—";
       els.syncStatusLabel.textContent = `Synchro : ${time} (${count} rés.)`;
     }
 
@@ -529,35 +672,71 @@
       els.loginSection.classList.remove("hidden");
       els.btnRefresh.classList.add("hidden");
       els.btnLogout.classList.add("hidden");
-      els.userSelect.innerHTML = state.config.users.map(u => `<option value="${escapeHtml(u.pseudo)}">${escapeHtml(u.pseudo)}</option>`).join("");
+      els.userSelect.innerHTML = state.config.users
+        .map(u => `<option value="${escapeHtml(u.pseudo)}">${escapeHtml(u.pseudo)}</option>`)
+        .join("");
       els.passwordInput.value = "";
       els.loginError.textContent = "";
     }
 
-    function renderChargersLegend() {
-      els.chargersLegend.innerHTML = state.config.chargers
-        .map(c => `<div class="charger-chip"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.description || "")}</span></div>`)
-        .join("");
+    function getChargerTheme(chargerIndex) {
+      return CHARGER_PALETTE[chargerIndex % CHARGER_PALETTE.length];
     }
 
-    function findBooking(date, slotId, chargerId) {
-      return state.reservations.find(r => r.date === date && r.slotId === slotId && r.chargerId === chargerId);
+    function renderChargersLegend() {
+      els.chargersLegend.innerHTML = state.config.chargers.map((c, idx) => {
+        const theme = getChargerTheme(idx);
+        return `
+          <div class="charger-chip" style="--charger-color:${theme.color};">
+            <strong>${escapeHtml(c.name)}</strong>
+            <span>${escapeHtml(c.description || "")}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateNavButtons() {
+      const today = toIsoDate(new Date());
+      const minDate = addDays(today, -RANGE_DAYS);
+      const maxDate = addDays(today, RANGE_DAYS);
+      els.btnPrevDay.disabled = state.busy || state.selectedDate <= minDate;
+      els.btnPrevWeek.disabled = state.busy || state.selectedDate <= minDate;
+      els.btnNextDay.disabled = state.busy || state.selectedDate >= maxDate;
+      els.btnNextWeek.disabled = state.busy || state.selectedDate >= maxDate;
+      els.btnToday.disabled = state.busy;
+    }
+
+    function scrollSelectedDayIntoView() {
+      const selectedEl = els.agendaGrid.querySelector(`.day-col[data-date="${state.selectedDate}"]`);
+      if (selectedEl) {
+        selectedEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     }
 
     function renderAgenda() {
-      const days = [addDays(state.selectedDate, -1), state.selectedDate, addDays(state.selectedDate, 1)];
-      els.selectedDateBanner.textContent = `Jour sélectionné : ${formatLongDate(state.selectedDate)}`;
+      state.selectedDate = clampSelectedDate(state.selectedDate);
+      const today = toIsoDate(new Date());
+      const days = [];
+      for (let offset = -RANGE_DAYS; offset <= RANGE_DAYS; offset++) {
+        days.push(addDays(today, offset));
+      }
+
+      els.selectedDateBanner.textContent = formatLongDate(state.selectedDate);
       els.currentUserLabel.textContent = `Connecté : ${state.currentUser}`;
       updateSyncLabel();
+      updateNavButtons();
 
-      els.agendaGrid.innerHTML = days.map((date, idx) => {
-        const isSelected = idx === 1;
-        const badge = idx === 0 ? "Veille" : idx === 1 ? "Sélectionné" : "Lendemain";
+      els.agendaGrid.innerHTML = days.map(date => {
+        const isSelected = date === state.selectedDate;
         const slotsHtml = state.config.slots.map(slot => {
-          const chargersHtml = state.config.chargers.map(charger => {
-            const booking = findBooking(date, slot.id, charger.id);
+          const chargersHtml = state.config.chargers.map((charger, cIdx) => {
+            const theme = getChargerTheme(cIdx);
+            const key = makeBookingKey(date, slot.id, charger.id);
+            const booking = state.reservationsByKey[key];
+
             let statusHtml = `<span class="booking-status">Disponible</span>`;
-            let actionHtml = `<button class="btn-primary btn-small" data-action="book" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Réserver</button>`;
+            let actionHtml = `<button class="btn-primary btn-small" style="background:${theme.color};" data-action="book" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Réserver</button>`;
+
             if (booking) {
               if (booking.user === state.currentUser) {
                 statusHtml = `<span class="booking-status booking-mine">Réservé par vous</span>`;
@@ -567,19 +746,49 @@
                 actionHtml = "";
               }
             }
-            return `<div class="charger-row"><div><div class="charger-name">${escapeHtml(charger.name)}</div>${statusHtml}</div>${actionHtml}</div>`;
+
+            return `
+              <div class="charger-row" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
+                <div>
+                  <div class="charger-name">${escapeHtml(charger.name)}</div>
+                  ${statusHtml}
+                </div>
+                ${actionHtml}
+              </div>
+            `;
           }).join("");
-          return `<div class="slot-block"><div class="slot-label"><span>${escapeHtml(slot.label || slot.id)}</span><span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)}</span></div>${chargersHtml}</div>`;
+
+          return `
+            <div class="slot-block">
+              <div class="slot-label">
+                <span>${escapeHtml(slot.label || slot.id)}</span>
+                <span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)}</span>
+              </div>
+              ${chargersHtml}
+            </div>
+          `;
         }).join("");
-        return `<div class="day-col ${isSelected ? "is-selected" : ""}"><div class="day-header"><div><div class="day-title">${escapeHtml(formatShortDate(date))}</div><div class="day-sub">${date}</div></div><span class="day-sub">${badge}</span></div>${slotsHtml}</div>`;
+
+        return `
+          <div class="day-col ${isSelected ? "is-selected" : ""}" data-date="${date}">
+            <div class="day-header">
+              <div>
+                <div class="day-title">${escapeHtml(formatShortDate(date))}</div>
+                <div class="day-sub">${date}</div>
+              </div>
+            </div>
+            ${slotsHtml}
+          </div>
+        `;
       }).join("");
     }
 
-    async function refreshReservations(showFeedback = false) {
+    async function refreshReservations(showFeedback = false, shouldScroll = false) {
       state.busy = true;
       renderAgenda();
       try {
-        state.reservations = await fetchReservations();
+        const rawMap = await fetchReservationsMap();
+        state.reservationsByKey = await purgeExpiredOnServer(rawMap);
         state.lastSync = new Date();
         if (showFeedback) showToast("Réservations actualisées");
       } catch (err) {
@@ -587,34 +796,67 @@
       } finally {
         state.busy = false;
         renderAgenda();
+        if (shouldScroll) scrollSelectedDayIntoView();
       }
     }
 
     async function handleAgendaAction(e) {
       const btn = e.target.closest("button[data-action]");
-      if (!btn || state.busy) return;
-      const { action, date, slot, charger } = btn.dataset;
-      state.busy = true;
-      renderAgenda();
-      try {
-        const latest = await fetchReservations();
-        const existingIndex = latest.findIndex(r => r.date === date && r.slotId === slot && r.chargerId === charger);
-        if (action === "book") {
-          if (existingIndex !== -1) { state.reservations = latest; showToast(`Déjà réservé par ${latest[existingIndex].user}`); return; }
-          latest.push({ date, slotId: slot, chargerId: charger, user: state.currentUser, createdAt: new Date().toISOString() });
-          await saveReservations(latest);
-          showToast("Réservation enregistrée");
-        } else if (action === "cancel") {
-          if (existingIndex === -1 || latest[existingIndex].user !== state.currentUser) { state.reservations = latest; showToast("Action impossible"); return; }
-          latest.splice(existingIndex, 1);
-          await saveReservations(latest);
-          showToast("Réservation annulée");
-        }
-      } catch (err) {
-        showToast(`Erreur : ${err.message}`);
-      } finally {
-        state.busy = false;
+      if (btn) {
+        e.stopPropagation();
+        if (state.busy) return;
+        const { action, date, slot, charger } = btn.dataset;
+        const key = makeBookingKey(date, slot, charger);
+        state.busy = true;
         renderAgenda();
+        try {
+          let latest = await fetchReservationsMap();
+          latest = await purgeExpiredOnServer(latest);
+
+          if (action === "book") {
+            if (latest[key]) {
+              state.reservationsByKey = latest;
+              showToast(`Déjà réservé par ${latest[key].user}`);
+              return;
+            }
+            const booking = {
+              date,
+              slotId: slot,
+              chargerId: charger,
+              user: state.currentUser,
+              createdAt: new Date().toISOString()
+            };
+            await putFirebaseBooking(key, booking);
+            latest[key] = booking;
+            state.reservationsByKey = latest;
+            state.lastSync = new Date();
+            showToast("Réservation enregistrée");
+          } else if (action === "cancel") {
+            if (!latest[key] || latest[key].user !== state.currentUser) {
+              state.reservationsByKey = latest;
+              showToast("Action impossible");
+              return;
+            }
+            await deleteFirebaseKey(key);
+            delete latest[key];
+            state.reservationsByKey = latest;
+            state.lastSync = new Date();
+            showToast("Réservation annulée");
+          }
+        } catch (err) {
+          showToast(`Erreur : ${err.message}`);
+        } finally {
+          state.busy = false;
+          renderAgenda();
+        }
+        return;
+      }
+
+      const dayCol = e.target.closest(".day-col[data-date]");
+      if (dayCol) {
+        state.selectedDate = clampSelectedDate(dayCol.dataset.date);
+        renderAgenda();
+        scrollSelectedDayIntoView();
       }
     }
 
@@ -625,7 +867,7 @@
       els.btnRefresh.classList.remove("hidden");
       els.btnLogout.classList.remove("hidden");
       renderChargersLegend();
-      refreshReservations(false);
+      refreshReservations(false, true);
     }
 
     function bindEvents() {
@@ -645,12 +887,12 @@
         catch { showToast("Copie manuelle requise"); }
       });
 
-      els.btnRefresh.addEventListener("click", () => refreshReservations(true));
-      els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -7); renderAgenda(); });
-      els.btnPrevDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -1); renderAgenda(); });
-      els.btnToday.addEventListener("click", () => { state.selectedDate = toIsoDate(new Date()); renderAgenda(); });
-      els.btnNextDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 1); renderAgenda(); });
-      els.btnNextWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 7); renderAgenda(); });
+      els.btnRefresh.addEventListener("click", () => refreshReservations(true, false));
+      els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, -7)); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnPrevDay.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, -1)); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnToday.addEventListener("click", () => { state.selectedDate = toIsoDate(new Date()); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnNextDay.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, 1)); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnNextWeek.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, 7)); renderAgenda(); scrollSelectedDayIntoView(); });
       els.agendaGrid.addEventListener("click", handleAgendaAction);
     }
 
