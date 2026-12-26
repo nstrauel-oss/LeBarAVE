@@ -706,6 +706,12 @@
       return `${isoToYyyymmdd(isoDate)}_${slotId}_${chargerId}`;
     }
 
+    function hasUserBookedSlot(date, slotId, user, reservations = state.reservationsByKey) {
+      return Object.values(reservations).some(booking =>
+        booking?.date === date && booking?.slotId === slotId && booking?.user === user
+      );
+    }
+
     function addDays(isoDate, deltaDays) {
       const [y, m, d] = isoDate.split("-").map(Number);
       return toIsoDate(new Date(y, m - 1, d + deltaDays));
@@ -1044,6 +1050,7 @@
             const key = makeBookingKey(date, slot.id, charger.id);
             const booking = state.reservationsByKey[key];
             const maxKwhLabel = formatSlotMaxKwh(charger, slot);
+            const userHasBookedSlot = hasUserBookedSlot(date, slot.id, state.currentUser);
 
             let statusHtml = `<span class="booking-status">Disponible</span>`;
             let actionHtml = "";
@@ -1060,7 +1067,7 @@
                 statusHtml = `<span class="booking-status booking-other">Réservé : ${escapeHtml(booking.user)}</span>`;
               }
             } else if (!expired) {
-              actionHtml = `<button class="btn-primary btn-small" style="background:${theme.color};" data-action="book" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Réserver</button>`;
+              actionHtml = `<button class="btn-primary btn-small" style="background:${theme.color};" data-action="book" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy || userHasBookedSlot ? "disabled" : ""}>Réserver</button>`;
             } else {
               actionHtml = `<span class="slot-past-tag">Passé</span>`;
             }
@@ -1143,6 +1150,11 @@
             if (latest[key]) {
               state.reservationsByKey = latest;
               showToast(`Déjà réservé par ${latest[key].user}`);
+              return;
+            }
+            if (hasUserBookedSlot(date, slot, state.currentUser, latest)) {
+              state.reservationsByKey = latest;
+              showToast("Vous avez déjà réservé un chargeur pour ce créneau");
               return;
             }
             const booking = {
