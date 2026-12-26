@@ -1120,6 +1120,14 @@
       }
     }
 
+    function selectDateAndScroll(date) {
+      clearTimeout(agendaScrollTimeout);
+      agendaScrollTimeout = null;
+      state.selectedDate = date;
+      renderAgenda();
+      scrollSelectedDayIntoView();
+    }
+
     // Sélectionne le jour le plus proche du centre après l'arrêt du défilement horizontal.
     function selectCenteredDay() {
       const scrollBounds = els.agendaScroll.getBoundingClientRect();
@@ -1140,7 +1148,10 @@
 
     function scheduleCenteredDaySelection() {
       clearTimeout(agendaScrollTimeout);
-      agendaScrollTimeout = setTimeout(selectCenteredDay, 150);
+      agendaScrollTimeout = setTimeout(() => {
+        agendaScrollTimeout = null;
+        selectCenteredDay();
+      }, 150);
     }
 
     // Reconstruit la fenêtre de jours autour de la date choisie et applique les règles d'affichage des réservations.
@@ -1318,9 +1329,7 @@
 
       const dayCol = e.target.closest(".day-col[data-date]");
       if (dayCol) {
-        state.selectedDate = dayCol.dataset.date;
-        renderAgenda();
-        scrollSelectedDayIntoView();
+        selectDateAndScroll(dayCol.dataset.date);
       }
     }
 
@@ -1353,11 +1362,11 @@
         catch { showToast("Copie manuelle requise"); }
       });
 
-      els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -7); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnPrevDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -1); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnToday.addEventListener("click", () => { state.selectedDate = toIsoDate(new Date()); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnNextDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 1); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnNextWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 7); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnPrevWeek.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, -7)));
+      els.btnPrevDay.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, -1)));
+      els.btnToday.addEventListener("click", () => selectDateAndScroll(toIsoDate(new Date())));
+      els.btnNextDay.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, 1)));
+      els.btnNextWeek.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, 7)));
       els.agendaScroll.addEventListener("scroll", scheduleCenteredDaySelection, { passive: true });
       els.agendaGrid.addEventListener("click", handleAgendaAction);
     }
