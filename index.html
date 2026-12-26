@@ -672,6 +672,8 @@
       lastDiagText: ""
     };
     let agendaScrollTimeout = null;
+    let agendaProgrammaticScroll = false;
+    let agendaProgrammaticScrollTimeout = null;
 
     // Références DOM mises en cache pour éviter de rechercher les mêmes éléments à chaque rendu.
     const els = {
@@ -1112,12 +1114,30 @@
       els.btnToday.disabled = disabled;
     }
 
-    // Recentre le jour sélectionné après navigation ou changement de sélection.
+    // Centre horizontalement le jour sélectionné sans déplacer la page ni animer le défilement.
     function scrollSelectedDayIntoView() {
       const selectedEl = els.agendaGrid.querySelector(`.day-col[data-date="${state.selectedDate}"]`);
-      if (selectedEl) {
-        selectedEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
+      if (!selectedEl) return;
+
+      const scrollBounds = els.agendaScroll.getBoundingClientRect();
+      const selectedBounds = selectedEl.getBoundingClientRect();
+      const delta = (selectedBounds.left + selectedBounds.width / 2)
+        - (scrollBounds.left + scrollBounds.width / 2);
+
+      if (Math.abs(delta) < 1) return;
+
+      clearTimeout(agendaScrollTimeout);
+      agendaScrollTimeout = null;
+      agendaProgrammaticScroll = true;
+      clearTimeout(agendaProgrammaticScrollTimeout);
+      els.agendaScroll.scrollTo({
+        left: els.agendaScroll.scrollLeft + delta,
+        behavior: "auto"
+      });
+      agendaProgrammaticScrollTimeout = setTimeout(() => {
+        agendaProgrammaticScroll = false;
+        agendaProgrammaticScrollTimeout = null;
+      }, 250);
     }
 
     function selectDateAndScroll(date) {
@@ -1147,6 +1167,7 @@
     }
 
     function scheduleCenteredDaySelection() {
+      if (agendaProgrammaticScroll) return;
       clearTimeout(agendaScrollTimeout);
       agendaScrollTimeout = setTimeout(() => {
         agendaScrollTimeout = null;
