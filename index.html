@@ -1161,9 +1161,8 @@
 
       if (!centeredDay || centeredDay.dataset.date === state.selectedDate) return;
       state.selectedDate = centeredDay.dataset.date;
-      els.agendaGrid.querySelector(".day-col.is-selected")?.classList.remove("is-selected");
-      centeredDay.classList.add("is-selected");
-      els.selectedDateBanner.textContent = formatLongDate(state.selectedDate);
+      renderAgenda();
+      scrollSelectedDayIntoView();
     }
 
     function scheduleCenteredDaySelection() {
