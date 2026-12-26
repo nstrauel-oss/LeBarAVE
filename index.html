@@ -173,6 +173,7 @@
       /* L'agenda garde une largeur fixe par jour et défile horizontalement sur mobile. */
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
       border-radius: var(--radius);
       padding-bottom: 4px;
     }
@@ -186,6 +187,7 @@
     }
 
     .day-col {
+      scroll-snap-align: center;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
