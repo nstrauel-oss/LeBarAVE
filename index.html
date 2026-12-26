@@ -222,7 +222,7 @@
     .slot-block.has-booking-mine {
       /* La couleur du chargeur réservé rappelle lequel est associé à ce créneau. */
       padding-left: 8px;
-      background: var(--slot-booking-soft, var(--primary-soft));
+      background: var(--slot-booking-highlight, var(--primary-soft));
       border-left: 4px solid var(--slot-booking-color, var(--primary));
     }
     .slot-label {
@@ -585,8 +585,8 @@
         primarySoft: "#ccfbf1",
         primaryRgb: "15, 118, 110",
         chargers: [
-          { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4" },
-          { color: "#1d4ed8", soft: "#eff6ff", border: "#bfdbfe" }
+          { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4", highlight: "#99f6e4" },
+          { color: "#1d4ed8", soft: "#eff6ff", border: "#bfdbfe", highlight: "#bfdbfe" }
         ]
       },
       forest: {
@@ -596,8 +596,8 @@
         primarySoft: "#dcfce7",
         primaryRgb: "21, 128, 61",
         chargers: [
-          { color: "#15803d", soft: "#f0fdf4", border: "#bbf7d0" },
-          { color: "#7c3aed", soft: "#f5f3ff", border: "#ddd6fe" }
+          { color: "#15803d", soft: "#f0fdf4", border: "#bbf7d0", highlight: "#bbf7d0" },
+          { color: "#7c3aed", soft: "#f5f3ff", border: "#ddd6fe", highlight: "#ddd6fe" }
         ]
       },
       sunset: {
@@ -607,8 +607,8 @@
         primarySoft: "#ffedd5",
         primaryRgb: "194, 65, 12",
         chargers: [
-          { color: "#c2410c", soft: "#fff7ed", border: "#fed7aa" },
-          { color: "#0369a1", soft: "#f0f9ff", border: "#bae6fd" }
+          { color: "#c2410c", soft: "#fff7ed", border: "#fed7aa", highlight: "#fed7aa" },
+          { color: "#0369a1", soft: "#f0f9ff", border: "#bae6fd", highlight: "#bae6fd" }
         ]
       },
       berry: {
@@ -618,8 +618,8 @@
         primarySoft: "#fae8ff",
         primaryRgb: "134, 25, 143",
         chargers: [
-          { color: "#86198f", soft: "#fdf4ff", border: "#f5d0fe" },
-          { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4" }
+          { color: "#86198f", soft: "#fdf4ff", border: "#f5d0fe", highlight: "#f5d0fe" },
+          { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4", highlight: "#99f6e4" }
         ]
       },
       slate: {
@@ -629,8 +629,8 @@
         primarySoft: "#e2e8f0",
         primaryRgb: "51, 65, 85",
         chargers: [
-          { color: "#334155", soft: "#f8fafc", border: "#cbd5e1" },
-          { color: "#b45309", soft: "#fffbeb", border: "#fde68a" }
+          { color: "#334155", soft: "#f8fafc", border: "#cbd5e1", highlight: "#cbd5e1" },
+          { color: "#b45309", soft: "#fffbeb", border: "#fde68a", highlight: "#fde68a" }
         ]
       }
     };
@@ -1118,7 +1118,7 @@
             : -1;
           const bookedChargerTheme = bookedChargerIndex >= 0 ? getChargerTheme(bookedChargerIndex) : null;
           const slotHighlightStyle = bookedChargerTheme
-            ? ` style="--slot-booking-color:${bookedChargerTheme.color};--slot-booking-soft:${bookedChargerTheme.soft};"`
+            ? ` style="--slot-booking-color:${bookedChargerTheme.color};--slot-booking-highlight:${bookedChargerTheme.highlight || bookedChargerTheme.border};"`
             : "";
           const chargersHtml = state.config.chargers.map((charger, cIdx) => {
             const theme = getChargerTheme(cIdx);
