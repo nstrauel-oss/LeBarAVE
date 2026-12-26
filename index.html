@@ -17,6 +17,7 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --primary-soft: #ccfbf1;
+      --primary-rgb: 15, 118, 110;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
       --radius: 14px;
@@ -28,7 +29,12 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(var(--primary-rgb, 15, 118, 110), 0.11), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(var(--primary-rgb, 15, 118, 110), 0.08), transparent 48%),
+        linear-gradient(180deg, rgba(var(--primary-rgb, 15, 118, 110), 0.04) 0%, var(--bg) 28%, var(--bg) 100%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100dvh;
       padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -38,26 +44,64 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 14px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      padding: 12px 14px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.22), transparent 48%),
+        radial-gradient(circle at 85% 100%, rgba(255, 255, 255, 0.12), transparent 55%),
+        linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
     }
+
+    .app-header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+      opacity: 0.45;
+    }
+
+    .header-spacer { min-width: 0; }
 
     .app-title {
-      font-size: 1.15rem;
-      font-weight: 700;
+      position: relative;
+      z-index: 1;
       margin: 0;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 10px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
     }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+    }
+
+    .header-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     button {
       font: inherit;
@@ -122,6 +166,124 @@
       background: var(--primary-soft);
       padding: 8px 12px;
       border-radius: 10px;
+    }
+
+    .agenda-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius);
+      padding-bottom: 4px;
+    }
+
+    .agenda-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(272px, 304px);
+      gap: 10px;
+      width: max-content;
+    }
+
+    .day-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .day-col.is-selected {
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 2px rgba(var(--primary-rgb, 15, 118, 110), 0.16);
+    }
+
+    .day-header {
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .day-col.is-selected .day-header {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .day-title { font-weight: 700; font-size: 0.95rem; }
+    .day-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .slot-block { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .slot-block:last-child { border-bottom: none; }
+    .slot-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .charger-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: var(--charger-soft, var(--surface-alt));
+      border: 1px solid var(--charger-border, var(--border));
+      border-left: 4px solid var(--charger-color, var(--primary));
+      margin-bottom: 6px;
+    }
+    .charger-row:last-child { margin-bottom: 0; }
+
+    .charger-meta { min-width: 0; }
+
+    .charger-name {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--charger-color, var(--text));
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .charger-name-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .charger-max-kwh {
+      flex: 0 0 auto;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .booking-status {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .booking-mine { color: var(--primary-dark); font-weight: 700; }
+    .booking-other { color: #b45309; font-weight: 600; }
+    .slot-past-tag { font-size: 0.72rem; color: var(--muted); font-style: italic; white-space: nowrap; }
+
+    .charger-row .btn-small {
+      flex: 0 0 auto;
+      padding: 5px 7px;
+      font-size: 0.74rem;
+      line-height: 1.1;
+      white-space: nowrap;
     }
 
     .chargers-legend {
@@ -198,91 +360,6 @@
       white-space: nowrap;
     }
 
-    .agenda-scroll {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: var(--radius);
-      padding-bottom: 4px;
-    }
-
-    .agenda-grid {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(250px, 280px);
-      gap: 10px;
-      width: max-content;
-    }
-
-    .day-col {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-    }
-    .day-col.is-selected {
-      border: 2px solid var(--primary);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);
-    }
-
-    .day-header {
-      padding: 10px 12px;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .day-col.is-selected .day-header {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-    .day-title { font-weight: 700; font-size: 0.95rem; }
-    .day-sub { font-size: 0.78rem; color: var(--muted); }
-
-    .slot-block { padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .slot-block:last-child { border-bottom: none; }
-    .slot-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .charger-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--charger-soft, var(--surface-alt));
-      border: 1px solid var(--charger-border, var(--border));
-      border-left: 4px solid var(--charger-color, var(--primary));
-      margin-bottom: 6px;
-    }
-    .charger-row:last-child { margin-bottom: 0; }
-    .charger-name {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--charger-color, var(--text));
-      line-height: 1.25;
-    }
-    .charger-max-kwh {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-left: 4px;
-      white-space: nowrap;
-    }
-    .booking-status { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-    .booking-mine { color: var(--primary-dark); font-weight: 700; }
-    .booking-other { color: #b45309; font-weight: 600; }
-    .slot-past-tag { font-size: 0.76rem; color: var(--muted); font-style: italic; }
-
     .toast {
       position: fixed;
       left: 50%;
@@ -326,13 +403,31 @@
 
     .status-line { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      body {
+        background-attachment: scroll;
+      }
+      .app-header {
+        grid-template-columns: 44px auto 1fr;
+      }
+    }
   </style>
 </head>
 <body>
   <header class="app-header">
-    <h1 class="app-title">⚡ Le Bar à VE</h1>
+    <div class="header-spacer" aria-hidden="true"></div>
+    <h1 class="app-title">
+      <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="34" height="34" rx="11" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+        <path d="M12 12H28L21.5 21.5V28H25.5V30.5H14.5V28H18.5V21.5L12 12Z" fill="rgba(255,255,255,0.22)" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M20.8 13.5L16.8 20.3H20.1L19.2 25.8L23.5 19.1H20.1L20.8 13.5Z" fill="#FEF08A" />
+        <circle cx="14.5" cy="10.2" r="1.4" fill="#FFFFFF" fill-opacity="0.85" />
+        <circle cx="26.5" cy="9.4" r="1.1" fill="#FFFFFF" fill-opacity="0.7" />
+      </svg>
+      <span>Le Bar à VE</span>
+    </h1>
     <div class="header-actions">
-      <button id="btnRefresh" class="btn-ghost hidden" type="button">Actualiser</button>
       <button id="btnLogout" class="btn-ghost hidden" type="button">Déconnexion</button>
     </div>
   </header>
@@ -446,6 +541,7 @@
         primary: "#0f766e",
         primaryDark: "#115e59",
         primarySoft: "#ccfbf1",
+        primaryRgb: "15, 118, 110",
         chargers: [
           { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4" },
           { color: "#0284c7", soft: "#f0f9ff", border: "#bae6fd" }
@@ -456,6 +552,7 @@
         primary: "#15803d",
         primaryDark: "#166534",
         primarySoft: "#dcfce7",
+        primaryRgb: "21, 128, 61",
         chargers: [
           { color: "#15803d", soft: "#f0fdf4", border: "#bbf7d0" },
           { color: "#4d7c0f", soft: "#f7fee7", border: "#d9f99d" }
@@ -466,6 +563,7 @@
         primary: "#c2410c",
         primaryDark: "#9a3412",
         primarySoft: "#ffedd5",
+        primaryRgb: "194, 65, 12",
         chargers: [
           { color: "#c2410c", soft: "#fff7ed", border: "#fed7aa" },
           { color: "#b45309", soft: "#fffbeb", border: "#fde68a" }
@@ -476,6 +574,7 @@
         primary: "#86198f",
         primaryDark: "#701a75",
         primarySoft: "#fae8ff",
+        primaryRgb: "134, 25, 143",
         chargers: [
           { color: "#86198f", soft: "#fdf4ff", border: "#f5d0fe" },
           { color: "#4338ca", soft: "#eef2ff", border: "#c7d2fe" }
@@ -486,6 +585,7 @@
         primary: "#334155",
         primaryDark: "#1e293b",
         primarySoft: "#e2e8f0",
+        primaryRgb: "51, 65, 85",
         chargers: [
           { color: "#334155", soft: "#f8fafc", border: "#cbd5e1" },
           { color: "#0369a1", soft: "#f0f9ff", border: "#bae6fd" }
@@ -521,7 +621,6 @@
       selectedDateBanner: document.getElementById("selectedDateBanner"),
       currentUserLabel: document.getElementById("currentUserLabel"),
       syncStatusLabel: document.getElementById("syncStatusLabel"),
-      btnRefresh: document.getElementById("btnRefresh"),
       btnLogout: document.getElementById("btnLogout"),
       btnPrevWeek: document.getElementById("btnPrevWeek"),
       btnPrevDay: document.getElementById("btnPrevDay"),
@@ -543,6 +642,7 @@
       root.setProperty("--primary", t.primary);
       root.setProperty("--primary-dark", t.primaryDark);
       root.setProperty("--primary-soft", t.primarySoft);
+      root.setProperty("--primary-rgb", t.primaryRgb);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", t.primary);
     }
@@ -806,7 +906,6 @@
       els.debugSection.classList.add("hidden");
       els.appSection.classList.add("hidden");
       els.loginSection.classList.remove("hidden");
-      els.btnRefresh.classList.add("hidden");
       els.btnLogout.classList.add("hidden");
       els.userSelect.innerHTML = state.config.users
         .map(u => `<option value="${escapeHtml(u.pseudo)}">${escapeHtml(u.pseudo)}</option>`)
@@ -914,8 +1013,11 @@
 
             return `
               <div class="charger-row" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
-                <div>
-                  <div class="charger-name">${escapeHtml(charger.name)} <span class="charger-max-kwh">${escapeHtml(maxKwhLabel)}</span></div>
+                <div class="charger-meta">
+                  <div class="charger-name">
+                    <span class="charger-name-label">${escapeHtml(charger.name)}</span>
+                    <span class="charger-max-kwh">${escapeHtml(maxKwhLabel)}</span>
+                  </div>
                   ${statusHtml}
                 </div>
                 ${actionHtml}
@@ -1035,7 +1137,6 @@
       els.debugSection.classList.add("hidden");
       els.loginSection.classList.add("hidden");
       els.appSection.classList.remove("hidden");
-      els.btnRefresh.classList.remove("hidden");
       els.btnLogout.classList.remove("hidden");
       renderChargersLegend();
       refreshReservations(false, true);
@@ -1058,7 +1159,6 @@
         catch { showToast("Copie manuelle requise"); }
       });
 
-      els.btnRefresh.addEventListener("click", () => refreshReservations(true, false));
       els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -7); renderAgenda(); scrollSelectedDayIntoView(); });
       els.btnPrevDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -1); renderAgenda(); scrollSelectedDayIntoView(); });
       els.btnToday.addEventListener("click", () => { state.selectedDate = toIsoDate(new Date()); renderAgenda(); scrollSelectedDayIntoView(); });
