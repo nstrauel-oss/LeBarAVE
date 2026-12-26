@@ -1,44 +1,43 @@
 {
   "firebaseDbUrl": "https://appchargeursve-default-rtdb.europe-west1.firebasedatabase.app",
   "_comment_theme": "Thèmes disponibles : ocean (défaut, bleu-vert), forest (vert nature), sunset (orange-ambre), berry (violet-indigo), slate (gris ardoise-bleu)",
-  "theme": "ocean",
+  "theme": "berry",
   "vehicles": [
-    { "name": "Megane E-Tech", "batteryKwh": 60 },
-    { "name": "Model 3", "batteryKwh": 57.5 },
-    { "name": "ID.3", "batteryKwh": 77 }
+    { "name": "Mercedes CLA", "batteryKwh": 85 },
+    { "name": "VW id3.neo", "batteryKwh": 79 },
+    { "name": "Kia EV2", "batteryKwh": 61 }
   ],
   "users": [
-    { "pseudo": "Nicolas", "password": "ve1" },
-    { "pseudo": "Camille", "password": "ve2" },
-    { "pseudo": "Lucas", "password": "ve3" },
-    { "pseudo": "Emma", "password": "ve4" }
+    { "pseudo": "Laeti", "password": "la" },
+    { "pseudo": "Ju", "password": "ju" },
+    { "pseudo": "Nicolas", "password": "ni" }
   ],
   "chargers": [
     {
-      "id": "chargeur-1",
-      "name": "Borne Garage",
+      "id": "Borne",
+      "name": "Borne de Brume",
       "powerKw": 7.4,
-      "description": "Wallbox monophasée - Câble T2 attaché"
+      "description": "Wallbox 32A"
     },
     {
-      "id": "chargeur-2",
-      "name": "Borne Extérieure",
-      "powerKw": 11,
-      "description": "Wallbox triphasée - Prise T2S"
+      "id": "ChargeurMobile",
+      "name": "MiniVolt",
+      "powerKw": 3.7,
+      "description": "Chargeur sur prise 16A"
     }
   ],
   "slots": [
     {
-      "id": "creneau-1",
-      "label": "Journée",
-      "start": "08:00",
-      "end": "19:00"
+      "id": "HC1",
+      "label": "Nuit",
+      "start": "00:38",
+      "end": "06:38"
     },
     {
-      "id": "creneau-2",
-      "label": "Nuit",
-      "start": "19:00",
-      "end": "08:00"
+      "id": "HC2",
+      "label": "Après-midi",
+      "start": "12:38",
+      "end": "14:38"
     }
   ]
 }
