@@ -1143,11 +1143,6 @@
       agendaScrollTimeout = setTimeout(selectCenteredDay, 150);
     }
 
-    function cancelCenteredDaySelection() {
-      clearTimeout(agendaScrollTimeout);
-      agendaScrollTimeout = null;
-    }
-
     // Reconstruit la fenêtre de jours autour de la date choisie et applique les règles d'affichage des réservations.
     function renderAgenda() {
       const days = [];
@@ -1359,9 +1354,9 @@
       });
 
       els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -7); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnPrevDay.addEventListener("click", () => { cancelCenteredDaySelection(); state.selectedDate = addDays(state.selectedDate, -1); renderAgenda(); });
+      els.btnPrevDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -1); renderAgenda(); scrollSelectedDayIntoView(); });
       els.btnToday.addEventListener("click", () => { state.selectedDate = toIsoDate(new Date()); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnNextDay.addEventListener("click", () => { cancelCenteredDaySelection(); state.selectedDate = addDays(state.selectedDate, 1); renderAgenda(); });
+      els.btnNextDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 1); renderAgenda(); scrollSelectedDayIntoView(); });
       els.btnNextWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 7); renderAgenda(); scrollSelectedDayIntoView(); });
       els.agendaScroll.addEventListener("scroll", scheduleCenteredDaySelection, { passive: true });
       els.agendaGrid.addEventListener("click", handleAgendaAction);
