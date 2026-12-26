@@ -221,6 +221,7 @@
       display: flex;
       justify-content: space-between;
     }
+    .slot-duration { font-weight: 400; }
 
     .charger-row {
       display: grid;
@@ -724,6 +725,13 @@
       return diffMin / 60;
     }
 
+    function formatSlotDurationHours(slot) {
+      return getSlotDurationHours(slot).toLocaleString("fr-FR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      });
+    }
+
     function formatSlotMaxKwh(charger, slot) {
       const maxKwh = Number(charger?.powerKw) * getSlotDurationHours(slot);
       if (!Number.isFinite(maxKwh)) return "";
@@ -1075,7 +1083,7 @@
             <div class="slot-block">
               <div class="slot-label">
                 <span>${escapeHtml(slot.label || slot.id)}</span>
-                <span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)}</span>
+                <span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)} <span class="slot-duration">(${formatSlotDurationHours(slot)} h)</span></span>
               </div>
               ${chargersHtml}
             </div>
