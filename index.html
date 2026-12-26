@@ -17,12 +17,6 @@
       --primary: #0f766e;
       --primary-dark: #115e59;
       --primary-soft: #ccfbf1;
-      --charger-0: #0f766e;
-      --charger-0-soft: #f0fdfa;
-      --charger-0-border: #99f6e4;
-      --charger-1: #0284c7;
-      --charger-1-soft: #f0f9ff;
-      --charger-1-border: #bae6fd;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
       --radius: 14px;
@@ -132,7 +126,7 @@
 
     .chargers-legend {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 10px;
       margin-top: 12px;
       margin-bottom: 12px;
@@ -145,6 +139,13 @@
       border-radius: var(--radius);
       padding: 12px 14px;
       box-shadow: var(--shadow);
+    }
+    .charger-chip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .charger-chip strong {
       display: flex;
@@ -161,11 +162,40 @@
       background: var(--charger-color, var(--primary));
       flex: 0 0 auto;
     }
-    .charger-chip span {
+    .charger-power-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--charger-soft, var(--surface-alt));
+      color: var(--charger-color, var(--primary));
+      border: 1px solid var(--charger-border, var(--border));
+    }
+    .charger-desc {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 5px;
+    }
+    .vehicle-rates {
+      list-style: none;
+      margin: 8px 0 0 0;
+      padding: 8px 0 0 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 4px;
+      font-size: 0.84rem;
+    }
+    .vehicle-rate-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #334155;
+    }
+    .vehicle-rate-val {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
     }
 
     .agenda-scroll {
@@ -193,7 +223,7 @@
     }
     .day-col.is-selected {
       border: 2px solid var(--primary);
-      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);
     }
 
     .day-header {
@@ -235,10 +265,23 @@
       margin-bottom: 6px;
     }
     .charger-row:last-child { margin-bottom: 0; }
-    .charger-name { font-size: 0.84rem; font-weight: 700; color: var(--charger-color, var(--text)); }
+    .charger-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--charger-color, var(--text));
+      line-height: 1.25;
+    }
+    .charger-max-kwh {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 4px;
+      white-space: nowrap;
+    }
     .booking-status { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .booking-mine { color: var(--primary-dark); font-weight: 700; }
     .booking-other { color: #b45309; font-weight: 600; }
+    .slot-past-tag { font-size: 0.76rem; color: var(--muted); font-style: italic; }
 
     .toast {
       position: fixed;
@@ -394,13 +437,61 @@
     const FIREBASE_NODE = "AppChargeursVE/reservations";
 
     const HISTORY_RETENTION_DAYS = 365;
-    const RANGE_DAYS = 7;
+    const SCROLL_RANGE_DAYS = 7;
     const SESSION_STORAGE_KEY = "lebarave_session_user";
 
-    const CHARGER_PALETTE = [
-      { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4" },
-      { color: "#0284c7", soft: "#f0f9ff", border: "#bae6fd" }
-    ];
+    const THEMES = {
+      ocean: {
+        bg: "#f1f5f9",
+        primary: "#0f766e",
+        primaryDark: "#115e59",
+        primarySoft: "#ccfbf1",
+        chargers: [
+          { color: "#0f766e", soft: "#f0fdfa", border: "#99f6e4" },
+          { color: "#0284c7", soft: "#f0f9ff", border: "#bae6fd" }
+        ]
+      },
+      forest: {
+        bg: "#f2f5f2",
+        primary: "#15803d",
+        primaryDark: "#166534",
+        primarySoft: "#dcfce7",
+        chargers: [
+          { color: "#15803d", soft: "#f0fdf4", border: "#bbf7d0" },
+          { color: "#4d7c0f", soft: "#f7fee7", border: "#d9f99d" }
+        ]
+      },
+      sunset: {
+        bg: "#faf5f2",
+        primary: "#c2410c",
+        primaryDark: "#9a3412",
+        primarySoft: "#ffedd5",
+        chargers: [
+          { color: "#c2410c", soft: "#fff7ed", border: "#fed7aa" },
+          { color: "#b45309", soft: "#fffbeb", border: "#fde68a" }
+        ]
+      },
+      berry: {
+        bg: "#f7f4f9",
+        primary: "#86198f",
+        primaryDark: "#701a75",
+        primarySoft: "#fae8ff",
+        chargers: [
+          { color: "#86198f", soft: "#fdf4ff", border: "#f5d0fe" },
+          { color: "#4338ca", soft: "#eef2ff", border: "#c7d2fe" }
+        ]
+      },
+      slate: {
+        bg: "#f1f5f9",
+        primary: "#334155",
+        primaryDark: "#1e293b",
+        primarySoft: "#e2e8f0",
+        chargers: [
+          { color: "#334155", soft: "#f8fafc", border: "#cbd5e1" },
+          { color: "#0369a1", soft: "#f0f9ff", border: "#bae6fd" }
+        ]
+      }
+    };
 
     const state = {
       config: null,
@@ -439,6 +530,22 @@
       btnNextWeek: document.getElementById("btnNextWeek"),
       toast: document.getElementById("toast")
     };
+
+    function getActiveTheme() {
+      const name = String(state.config?.theme || "ocean").toLowerCase();
+      return THEMES[name] || THEMES.ocean;
+    }
+
+    function applyTheme() {
+      const t = getActiveTheme();
+      const root = document.documentElement.style;
+      root.setProperty("--bg", t.bg);
+      root.setProperty("--primary", t.primary);
+      root.setProperty("--primary-dark", t.primaryDark);
+      root.setProperty("--primary-soft", t.primarySoft);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", t.primary);
+    }
 
     function readSessionUser() {
       try { return sessionStorage.getItem(SESSION_STORAGE_KEY); } catch (_) { return null; }
@@ -483,13 +590,39 @@
       return toIsoDate(new Date(y, m - 1, d + deltaDays));
     }
 
-    function clampSelectedDate(isoDate) {
-      const today = toIsoDate(new Date());
-      const minDate = addDays(today, -RANGE_DAYS);
-      const maxDate = addDays(today, RANGE_DAYS);
-      if (isoDate < minDate) return minDate;
-      if (isoDate > maxDate) return maxDate;
-      return isoDate;
+    function parseTimeToMinutes(hhmm) {
+      const parts = String(hhmm || "00:00").split(":").map(Number);
+      const h = Number.isFinite(parts[0]) ? parts[0] : 0;
+      const m = Number.isFinite(parts[1]) ? parts[1] : 0;
+      return h * 60 + m;
+    }
+
+    function getSlotDurationHours(slot) {
+      const startMin = parseTimeToMinutes(slot?.start);
+      const endMin = parseTimeToMinutes(slot?.end);
+      const diffMin = endMin > startMin ? (endMin - startMin) : (1440 - startMin + endMin);
+      return diffMin / 60;
+    }
+
+    function formatSlotMaxKwh(charger, slot) {
+      const maxKwh = Number(charger?.powerKw) * getSlotDurationHours(slot);
+      if (!Number.isFinite(maxKwh)) return "";
+      const rounded = Math.round(maxKwh * 10) / 10;
+      const formatted = Number.isInteger(rounded)
+        ? String(rounded)
+        : rounded.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+      return `(${formatted} kWh max.)`;
+    }
+
+    function isSlotExpired(isoDate, slot) {
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const startMin = parseTimeToMinutes(slot?.start);
+      const endMin = parseTimeToMinutes(slot?.end);
+      const endDayOffset = endMin <= startMin ? 1 : 0;
+      const endH = Math.floor(endMin / 60);
+      const endM = endMin % 60;
+      const endDate = new Date(y, m - 1, d + endDayOffset, endH, endM, 0, 0);
+      return new Date() >= endDate;
     }
 
     function formatShortDate(isoDate) {
@@ -522,7 +655,10 @@
       if (!cfg || typeof cfg !== "object") errors.push("La racine du JSON doit être un objet.");
       if (!Array.isArray(cfg?.users) || cfg.users.length < 2 || cfg.users.length > 6) errors.push("users : 2 à 6 requis.");
       if (!Array.isArray(cfg?.chargers) || cfg.chargers.length !== 2) errors.push("chargers : 2 requis.");
+      if (cfg?.chargers?.some(c => !(Number(c?.powerKw) > 0))) errors.push("chargers[].powerKw : > 0 requis.");
       if (!Array.isArray(cfg?.slots) || cfg.slots.length < 1 || cfg.slots.length > 2) errors.push("slots : 1 ou 2 requis.");
+      if (!Array.isArray(cfg?.vehicles) || cfg.vehicles.length < 1 || cfg.vehicles.length > 6) errors.push("vehicles : 1 à 6 requis.");
+      if (cfg?.vehicles?.some(v => !v?.name || !(Number(v?.batteryKwh) > 0))) errors.push("vehicles[].name et batteryKwh (> 0) requis.");
       const dbUrl = (cfg?.firebaseDbUrl || FIREBASE_DB_URL_FALLBACK || "").trim();
       if (!dbUrl) errors.push("firebaseDbUrl obligatoire.");
       return errors;
@@ -680,30 +816,52 @@
     }
 
     function getChargerTheme(chargerIndex) {
-      return CHARGER_PALETTE[chargerIndex % CHARGER_PALETTE.length];
+      const palette = getActiveTheme().chargers;
+      return palette[chargerIndex % palette.length];
+    }
+
+    function formatPowerKw(powerKw) {
+      const n = Number(powerKw);
+      return Number.isInteger(n) ? `${n} kW` : `${n.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} kW`;
+    }
+
+    function formatChargeRatePctPerHour(powerKw, batteryKwh) {
+      const rate = (Number(powerKw) / Number(batteryKwh)) * 100;
+      const rounded = rate >= 10 ? rate.toFixed(1) : rate.toFixed(2);
+      return `${Number(rounded).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} %/h`;
     }
 
     function renderChargersLegend() {
+      const vehicles = state.config.vehicles || [];
       els.chargersLegend.innerHTML = state.config.chargers.map((c, idx) => {
         const theme = getChargerTheme(idx);
+        const vehicleItemsHtml = vehicles.map(v => `
+          <li class="vehicle-rate-item">
+            <span>${escapeHtml(v.name)}</span>
+            <span class="vehicle-rate-val">${escapeHtml(formatChargeRatePctPerHour(c.powerKw, v.batteryKwh))}</span>
+          </li>
+        `).join("");
+
         return `
-          <div class="charger-chip" style="--charger-color:${theme.color};">
-            <strong>${escapeHtml(c.name)}</strong>
-            <span>${escapeHtml(c.description || "")}</span>
+          <div class="charger-chip" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
+            <div class="charger-chip-head">
+              <strong>${escapeHtml(c.name)}</strong>
+              <span class="charger-power-badge">${escapeHtml(formatPowerKw(c.powerKw))}</span>
+            </div>
+            ${c.description ? `<span class="charger-desc">${escapeHtml(c.description)}</span>` : ""}
+            <ul class="vehicle-rates">${vehicleItemsHtml}</ul>
           </div>
         `;
       }).join("");
     }
 
     function updateNavButtons() {
-      const today = toIsoDate(new Date());
-      const minDate = addDays(today, -RANGE_DAYS);
-      const maxDate = addDays(today, RANGE_DAYS);
-      els.btnPrevDay.disabled = state.busy || state.selectedDate <= minDate;
-      els.btnPrevWeek.disabled = state.busy || state.selectedDate <= minDate;
-      els.btnNextDay.disabled = state.busy || state.selectedDate >= maxDate;
-      els.btnNextWeek.disabled = state.busy || state.selectedDate >= maxDate;
-      els.btnToday.disabled = state.busy;
+      const disabled = state.busy;
+      els.btnPrevDay.disabled = disabled;
+      els.btnPrevWeek.disabled = disabled;
+      els.btnNextDay.disabled = disabled;
+      els.btnNextWeek.disabled = disabled;
+      els.btnToday.disabled = disabled;
     }
 
     function scrollSelectedDayIntoView() {
@@ -714,11 +872,9 @@
     }
 
     function renderAgenda() {
-      state.selectedDate = clampSelectedDate(state.selectedDate);
-      const today = toIsoDate(new Date());
       const days = [];
-      for (let offset = -RANGE_DAYS; offset <= RANGE_DAYS; offset++) {
-        days.push(addDays(today, offset));
+      for (let offset = -SCROLL_RANGE_DAYS; offset <= SCROLL_RANGE_DAYS; offset++) {
+        days.push(addDays(state.selectedDate, offset));
       }
 
       els.selectedDateBanner.textContent = formatLongDate(state.selectedDate);
@@ -729,28 +885,37 @@
       els.agendaGrid.innerHTML = days.map(date => {
         const isSelected = date === state.selectedDate;
         const slotsHtml = state.config.slots.map(slot => {
+          const expired = isSlotExpired(date, slot);
           const chargersHtml = state.config.chargers.map((charger, cIdx) => {
             const theme = getChargerTheme(cIdx);
             const key = makeBookingKey(date, slot.id, charger.id);
             const booking = state.reservationsByKey[key];
+            const maxKwhLabel = formatSlotMaxKwh(charger, slot);
 
             let statusHtml = `<span class="booking-status">Disponible</span>`;
-            let actionHtml = `<button class="btn-primary btn-small" style="background:${theme.color};" data-action="book" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Réserver</button>`;
+            let actionHtml = "";
 
             if (booking) {
               if (booking.user === state.currentUser) {
                 statusHtml = `<span class="booking-status booking-mine">Réservé par vous</span>`;
-                actionHtml = `<button class="btn-danger btn-small" data-action="cancel" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Annuler</button>`;
+                if (!expired) {
+                  actionHtml = `<button class="btn-danger btn-small" data-action="cancel" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Annuler</button>`;
+                } else {
+                  actionHtml = `<span class="slot-past-tag">Passé</span>`;
+                }
               } else {
                 statusHtml = `<span class="booking-status booking-other">Réservé : ${escapeHtml(booking.user)}</span>`;
-                actionHtml = "";
               }
+            } else if (!expired) {
+              actionHtml = `<button class="btn-primary btn-small" style="background:${theme.color};" data-action="book" data-date="${date}" data-slot="${escapeHtml(slot.id)}" data-charger="${escapeHtml(charger.id)}" ${state.busy ? "disabled" : ""}>Réserver</button>`;
+            } else {
+              actionHtml = `<span class="slot-past-tag">Passé</span>`;
             }
 
             return `
               <div class="charger-row" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
                 <div>
-                  <div class="charger-name">${escapeHtml(charger.name)}</div>
+                  <div class="charger-name">${escapeHtml(charger.name)} <span class="charger-max-kwh">${escapeHtml(maxKwhLabel)}</span></div>
                   ${statusHtml}
                 </div>
                 ${actionHtml}
@@ -806,6 +971,11 @@
         e.stopPropagation();
         if (state.busy) return;
         const { action, date, slot, charger } = btn.dataset;
+        const slotCfg = state.config.slots.find(s => s.id === slot);
+        if (isSlotExpired(date, slotCfg)) {
+          showToast("Ce créneau est déjà terminé");
+          return;
+        }
         const key = makeBookingKey(date, slot, charger);
         state.busy = true;
         renderAgenda();
@@ -854,13 +1024,14 @@
 
       const dayCol = e.target.closest(".day-col[data-date]");
       if (dayCol) {
-        state.selectedDate = clampSelectedDate(dayCol.dataset.date);
+        state.selectedDate = dayCol.dataset.date;
         renderAgenda();
         scrollSelectedDayIntoView();
       }
     }
 
     function enterApp() {
+      applyTheme();
       els.debugSection.classList.add("hidden");
       els.loginSection.classList.add("hidden");
       els.appSection.classList.remove("hidden");
@@ -888,17 +1059,18 @@
       });
 
       els.btnRefresh.addEventListener("click", () => refreshReservations(true, false));
-      els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, -7)); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnPrevDay.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, -1)); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnPrevWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -7); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnPrevDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, -1); renderAgenda(); scrollSelectedDayIntoView(); });
       els.btnToday.addEventListener("click", () => { state.selectedDate = toIsoDate(new Date()); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnNextDay.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, 1)); renderAgenda(); scrollSelectedDayIntoView(); });
-      els.btnNextWeek.addEventListener("click", () => { state.selectedDate = clampSelectedDate(addDays(state.selectedDate, 7)); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnNextDay.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 1); renderAgenda(); scrollSelectedDayIntoView(); });
+      els.btnNextWeek.addEventListener("click", () => { state.selectedDate = addDays(state.selectedDate, 7); renderAgenda(); scrollSelectedDayIntoView(); });
       els.agendaGrid.addEventListener("click", handleAgendaAction);
     }
 
     async function init() {
       try {
         state.config = await loadConfig();
+        applyTheme();
         const savedPseudo = readSessionUser();
         if (savedPseudo && state.config.users.some(u => u.pseudo === savedPseudo)) {
           state.currentUser = savedPseudo;
