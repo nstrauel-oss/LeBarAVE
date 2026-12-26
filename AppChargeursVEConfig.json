@@ -4,7 +4,7 @@
   "theme": "slate",
   "vehicles": [
     { "name": "Mercedes CLA", "batteryKwh": 85 },
-    { "name": "VW id3.neo", "batteryKwh": 79 },
+    { "name": "VW ID.3 Neo", "batteryKwh": 79 },
     { "name": "Kia EV2", "batteryKwh": 61 }
   ],
   "users": [
