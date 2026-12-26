@@ -603,7 +603,7 @@
     // Les données antérieures à un an sont purgées; l'agenda montre une semaine de part et d'autre du jour choisi.
     const HISTORY_RETENTION_DAYS = 365;
     const SCROLL_RANGE_DAYS = 7;
-    // La session conserve seulement le pseudo, pas le mot de passe.
+    // L'identité reste enregistrée entre les visites; seul le pseudo est stocké, jamais le mot de passe.
     const SESSION_STORAGE_KEY = "lebarave_session_user";
 
     // Chaque thème fournit une palette d'interface et une paire de couleurs pour distinguer les chargeurs.
@@ -723,15 +723,15 @@
       if (metaTheme) metaTheme.setAttribute("content", t.primary);
     }
 
-    // La session peut être indisponible dans certains contextes de navigation; dans ce cas, on redemande une connexion.
+    // La persistance peut être indisponible dans certains contextes de navigation; dans ce cas, on redemande une connexion.
     function readSessionUser() {
-      try { return sessionStorage.getItem(SESSION_STORAGE_KEY); } catch (_) { return null; }
+      try { return localStorage.getItem(SESSION_STORAGE_KEY); } catch (_) { return null; }
     }
-    // Mémorise uniquement le pseudo ou efface la session; un stockage bloqué ne doit pas empêcher l'usage de l'app.
+    // Mémorise uniquement le pseudo ou l'efface à la déconnexion; un stockage bloqué ne bloque pas l'app.
     function writeSessionUser(val) {
       try {
-        if (val) sessionStorage.setItem(SESSION_STORAGE_KEY, val);
-        else sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        if (val) localStorage.setItem(SESSION_STORAGE_KEY, val);
+        else localStorage.removeItem(SESSION_STORAGE_KEY);
       } catch (_) {}
     }
 
