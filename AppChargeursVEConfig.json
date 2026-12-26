@@ -1,7 +1,7 @@
 {
   "firebaseDbUrl": "https://appchargeursve-default-rtdb.europe-west1.firebasedatabase.app",
   "_comment_theme": "Thèmes disponibles : ocean (défaut, bleu-vert), forest (vert nature), sunset (orange-ambre), berry (violet-indigo), slate (gris ardoise-bleu)",
-  "theme": "berry",
+  "theme": "slate",
   "vehicles": [
     { "name": "Mercedes CLA", "batteryKwh": 85 },
     { "name": "VW ID.3 Neo", "batteryKwh": 79 },
@@ -30,8 +30,14 @@
     {
       "id": "HC1",
       "label": "Nuit",
-      "start": "22:04",
-      "end": "06:04"
+      "start": "00:38",
+      "end": "06:38"
+    },
+    {
+      "id": "HC2",
+      "label": "Après-midi",
+      "start": "12:38",
+      "end": "14:38"
     }
   ]
 }
