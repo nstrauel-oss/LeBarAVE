@@ -213,6 +213,11 @@
 
     .slot-block { padding: 10px 12px; border-bottom: 1px solid var(--border); }
     .slot-block:last-child { border-bottom: none; }
+    .slot-block.has-booking-mine {
+      padding-left: 8px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+    }
     .slot-label {
       font-size: 0.84rem;
       font-weight: 700;
@@ -221,6 +226,7 @@
       display: flex;
       justify-content: space-between;
     }
+    .slot-block.has-booking-mine .slot-label { color: var(--primary-dark); }
     .slot-duration { font-weight: 400; }
 
     .charger-row {
@@ -1045,12 +1051,12 @@
         const isSelected = date === state.selectedDate;
         const slotsHtml = state.config.slots.map(slot => {
           const expired = isSlotExpired(date, slot);
+          const userHasBookedSlot = hasUserBookedSlot(date, slot.id, state.currentUser);
           const chargersHtml = state.config.chargers.map((charger, cIdx) => {
             const theme = getChargerTheme(cIdx);
             const key = makeBookingKey(date, slot.id, charger.id);
             const booking = state.reservationsByKey[key];
             const maxKwhLabel = formatSlotMaxKwh(charger, slot);
-            const userHasBookedSlot = hasUserBookedSlot(date, slot.id, state.currentUser);
 
             let statusHtml = `<span class="booking-status">Disponible</span>`;
             let actionHtml = "";
@@ -1087,7 +1093,7 @@
           }).join("");
 
           return `
-            <div class="slot-block">
+            <div class="slot-block ${userHasBookedSlot ? "has-booking-mine" : ""}">
               <div class="slot-label">
                 <span>${escapeHtml(slot.label || slot.id)}</span>
                 <span>${escapeHtml(slot.start)} – ${escapeHtml(slot.end)} <span class="slot-duration">(${formatSlotDurationHours(slot)} h)</span></span>
