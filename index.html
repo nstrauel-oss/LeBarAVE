@@ -340,24 +340,38 @@
       margin-top: 5px;
     }
     .vehicle-rates {
-      list-style: none;
       margin: 8px 0 0 0;
       padding: 8px 0 0 0;
       border-top: 1px solid var(--border);
       display: grid;
-      gap: 4px;
+      gap: 6px 6px;
       font-size: 0.84rem;
     }
     .vehicle-rate-item {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) repeat(var(--slot-count), minmax(0, 1fr)) minmax(0, 1.2fr);
+      align-items: center;
+      gap: 6px;
       color: #334155;
+    }
+    .vehicle-rate-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .vehicle-rate-slot-heading {
+      color: var(--charger-color, var(--text));
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: right;
+      overflow-wrap: anywhere;
     }
     .vehicle-rate-val {
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
+      text-align: right;
     }
 
     .toast {
@@ -924,31 +938,55 @@
       return Number.isInteger(n) ? `${n} kW` : `${n.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} kW`;
     }
 
+    function formatPercentage(value) {
+      const rounded = value >= 10 ? value.toFixed(1) : value.toFixed(2);
+      return Number(rounded).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
     function formatChargeRatePctPerHour(powerKw, batteryKwh) {
-      const rate = (Number(powerKw) / Number(batteryKwh)) * 100;
-      const rounded = rate >= 10 ? rate.toFixed(1) : rate.toFixed(2);
-      return `${Number(rounded).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} %/h`;
+      return `${formatPercentage((Number(powerKw) / Number(batteryKwh)) * 100)} %/h`;
+    }
+
+    function formatSlotChargePct(powerKw, batteryKwh, slot) {
+      const chargedPct = (Number(powerKw) * getSlotDurationHours(slot) / Number(batteryKwh)) * 100;
+      return `${formatPercentage(chargedPct)} %`;
     }
 
     function renderChargersLegend() {
       const vehicles = state.config.vehicles || [];
+      const slots = state.config.slots || [];
       els.chargersLegend.innerHTML = state.config.chargers.map((c, idx) => {
         const theme = getChargerTheme(idx);
-        const vehicleItemsHtml = vehicles.map(v => `
-          <li class="vehicle-rate-item">
-            <span>${escapeHtml(v.name)}</span>
-            <span class="vehicle-rate-val">${escapeHtml(formatChargeRatePctPerHour(c.powerKw, v.batteryKwh))}</span>
-          </li>
-        `).join("");
+        const slotHeadingsHtml = slots.map(slot =>
+          `<span class="vehicle-rate-slot-heading">${escapeHtml(slot.label || slot.id)}</span>`
+        ).join("");
+        const vehicleItemsHtml = vehicles.map(v => {
+          const slotValuesHtml = slots.map(slot =>
+            `<span class="vehicle-rate-val">${escapeHtml(formatSlotChargePct(c.powerKw, v.batteryKwh, slot))}</span>`
+          ).join("");
+          return `
+            <div class="vehicle-rate-item">
+              <span class="vehicle-rate-name">${escapeHtml(v.name)}</span>
+              ${slotValuesHtml}
+              <span class="vehicle-rate-val">${escapeHtml(formatChargeRatePctPerHour(c.powerKw, v.batteryKwh))}</span>
+            </div>
+          `;
+        }).join("");
 
         return `
           <div class="charger-chip" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
             <div class="charger-chip-head">
               <strong>${escapeHtml(c.name)}</strong>
-              <span class="charger-power-badge">${escapeHtml(formatPowerKw(c.powerKw))}</span>
             </div>
             ${c.description ? `<span class="charger-desc">${escapeHtml(c.description)}</span>` : ""}
-            <ul class="vehicle-rates">${vehicleItemsHtml}</ul>
+            <div class="vehicle-rates" style="--slot-count:${slots.length};">
+              <div class="vehicle-rate-item">
+                <span></span>
+                ${slotHeadingsHtml}
+                <span class="charger-power-badge">${escapeHtml(formatPowerKw(c.powerKw))}</span>
+              </div>
+              ${vehicleItemsHtml}
+            </div>
           </div>
         `;
       }).join("");
