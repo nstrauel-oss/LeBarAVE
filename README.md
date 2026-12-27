@@ -12,13 +12,25 @@ Les réservations sont uniques pour une combinaison `(date, slotId, chargerId)`.
 
 ## Développement local
 
-Le projet n'a aucune dépendance, étape de compilation ni script d'automatisation. Servir les fichiers avec un serveur HTTP depuis la racine du dépôt est suffisant :
+L'application n'a aucune dépendance à l'exécution ni étape de compilation. Pour l'ouvrir localement, servir les fichiers depuis la racine du dépôt :
 
 ```bash
 python3 -m http.server 8000
 ```
 
 Puis ouvrir `http://localhost:8000/`.
+
+## Tests
+
+Installer les dépendances de test, installer Chromium pour Playwright, puis lancer les tests end-to-end :
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Les tests utilisent une configuration et un serveur Firebase simulés ; aucune réservation réelle n'est créée ni modifiée. Ils couvrent la validation de configuration, les sessions et réservations, les erreurs réseau, les dates et les parcours de navigation du calendrier.
 
 `index.html` charge la configuration publique depuis un chemin relatif à la page :
 
