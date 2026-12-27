@@ -267,6 +267,7 @@
       border-left: 4px solid var(--charger-color, var(--primary));
       margin-bottom: 6px;
     }
+    .charger-row.is-unavailable { background: #fff; }
     .charger-row:last-child { margin-bottom: 0; }
 
     .charger-meta { min-width: 0; }
@@ -1579,7 +1580,7 @@
             }
 
             return `
-              <div class="charger-row" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
+              <div class="charger-row ${booking || expired || state.busy || userHasBookedSlot ? "is-unavailable" : ""}" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
                 <div class="charger-meta">
                   <div class="charger-name">
                     <span class="charger-name-label">${escapeHtml(charger.name)}</span>
