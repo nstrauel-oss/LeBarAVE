@@ -1488,6 +1488,15 @@
      */
     function renderAgenda() {
       const days = [];
+      const slots = [...state.config.slots].sort(
+        /**
+         * Compare les heures de début pour placer chaque créneau dans l'ordre chronologique.
+         * @param {Object} a - Premier créneau comparé.
+         * @param {Object} b - Second créneau comparé.
+         * @returns {number} Différence entre les heures de début en minutes.
+         */
+        (a, b) => parseTimeToMinutes(a.start) - parseTimeToMinutes(b.start)
+      );
       for (let offset = -SCROLL_RANGE_DAYS; offset <= SCROLL_RANGE_DAYS; offset++) {
         days.push(addDays(state.selectedDate, offset));
       }
@@ -1505,7 +1514,7 @@
          */
         date => {
         const isSelected = date === state.selectedDate;
-        const slotsHtml = state.config.slots.map(
+        const slotsHtml = slots.map(
           /**
            * Construit le bloc d'un créneau et résume les réservations associées.
            * @param {Object} slot - Créneau affiché dans la journée.

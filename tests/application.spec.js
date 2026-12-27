@@ -278,6 +278,40 @@ test("handles overnight slot durations and date arithmetic across month and year
   });
 });
 
+test("displays calendar slots in ascending start-time order", /**
+ * Vérifie que l'ordre du calendrier dépend des heures de début, et non de la configuration.
+ * @param {import("@playwright/test").Page} page - Page Playwright du test.
+ * @returns {Promise<void>} Résout après la vérification de l'ordre des créneaux affichés.
+ */ async ({ page }) => {
+  const config = makeConfig({
+    slots: [
+      { id: "HC2", label: "Soir", start: "22:00", end: "06:00" },
+      { id: "HC1", label: "Matin", start: "06:00", end: "14:00" }
+    ]
+  });
+  await setupApp(page, { config });
+  await login(page);
+
+  const displayedStartTimes = await page.locator(
+    '#agendaGrid .day-col.is-selected .slot-label > span:nth-child(2)'
+  ).evaluateAll(
+    /**
+     * Extrait les heures de début des libellés de créneau.
+     * @param {HTMLElement[]} elements - Libellés de créneau affichés.
+     * @returns {string[]} Heures de début au format HH:mm.
+     */
+    elements => elements.map(
+       /**
+        * Extrait l'heure de début du libellé de chaque créneau.
+        * @param {HTMLElement} element - Libellé de créneau affiché.
+        * @returns {string} Heure de début au format HH:mm.
+        */
+      element => element.textContent.trim().slice(0, 5)
+    )
+  );
+  expect(displayedStartTimes).toEqual(["06:00", "22:00"]);
+});
+
 test("does not allow booking a slot that has already ended", /**
  * Vérifie qu'un créneau nocturne terminé est affiché comme passé et n'est pas réservable.
  * @param {import("@playwright/test").Page} page - Page Playwright du test.
