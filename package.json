@@ -2,9 +2,12 @@
   "name": "lebarave",
   "private": true,
   "scripts": {
+    "check:docs": "node scripts/check-documentation.js",
     "test": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsdoc": "60.8.3"
   }
 }

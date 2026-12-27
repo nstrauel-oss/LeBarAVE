@@ -26,9 +26,12 @@ Installer les dépendances de test, installer Chromium pour Playwright, puis lan
 
 ```bash
 npm ci
+npm run check:docs
 npx playwright install chromium
 npm test
 ```
+
+`npm run check:docs` vérifie les commentaires JSDoc des fonctions, y compris les fonctions de test et les scripts intégrés à `index.html`. Cette vérification est aussi exécutée obligatoirement par la CI sur chaque push et pull request.
 
 Les tests utilisent une configuration et un serveur Firebase simulés ; aucune réservation réelle n'est créée ni modifiée. Ils couvrent la validation de configuration, les sessions et réservations, les erreurs réseau, les dates et les parcours de navigation du calendrier.
 
