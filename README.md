@@ -20,13 +20,13 @@ python3 -m http.server 8000
 
 Puis ouvrir `http://localhost:8000/`.
 
-`index.html` charge actuellement la configuration publique depuis :
+`index.html` charge la configuration publique depuis un chemin relatif à la page :
 
 ```text
-https://nstrauel-oss.github.io/LeBarAVE/AppChargeursVEConfig.json
+AppChargeursVEConfig.json
 ```
 
-Cette URL est définie par `CONFIG_URL` dans `index.html`. Par conséquent, une modification locale de `AppChargeursVEConfig.json` ne sera pas utilisée lors d'un test local tant que `CONFIG_URL` pointe vers la copie publiée. Pour tester une copie locale, remplacer temporairement `CONFIG_URL` par `"/AppChargeursVEConfig.json"` puis lancer le serveur ci-dessus.
+Cette URL est définie par `CONFIG_URL` dans `index.html`. Comme elle ne contient pas de nom d'hôte ni de chemin absolu, la configuration est chargée depuis le même répertoire que la page, quel que soit le domaine ou le sous-chemin utilisé pour le déploiement. La configuration locale `AppChargeursVEConfig.json` est donc également utilisée pendant un test local avec le serveur ci-dessus.
 
 Les réservations utilisent le nœud partagé défini par `FIREBASE_NODE` dans `index.html` :
 
