@@ -552,7 +552,12 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // Affiche les erreurs fatales dans la page plutôt que de laisser l'interface vide.
+    /**
+     * Affiche une erreur fatale dans le panneau de diagnostic au lieu de laisser l'interface vide.
+     * @param {string} title - Titre affiché pour l'erreur.
+     * @param {unknown} details - Détails sérialisés ou affichés comme texte.
+     * @returns {void} Met à jour le panneau de diagnostic.
+     */
     function showFatalError(title, details) {
       var dbg = document.getElementById("debugSection");
       var login = document.getElementById("loginSection");
@@ -572,7 +577,15 @@
       dbg.appendChild(pre);
     }
 
-    // Centralise les erreurs JavaScript non interceptées avec leur contexte d'exécution.
+    /**
+     * Transforme une erreur JavaScript globale en diagnostic visible.
+     * @param {string|Event} message - Message ou événement d'erreur fourni par le navigateur.
+     * @param {string} source - URL du script à l'origine de l'erreur.
+     * @param {number} lineno - Numéro de ligne de l'erreur.
+     * @param {number} colno - Numéro de colonne de l'erreur.
+     * @param {Error} error - Objet d'erreur contenant éventuellement une pile d'appels.
+     * @returns {void} Affiche le contexte de l'erreur dans le panneau de diagnostic.
+     */
     window.onerror = function (message, source, lineno, colno, error) {
       showFatalError("Script interrompu", {
         message: String(message),
@@ -580,14 +593,19 @@
         line: lineno,
         column: colno,
         stack: error && error.stack ? String(error.stack) : ""
-      });
+        }
+      );
     };
 
-    // Les rejets de promesses non gérés suivent le même parcours de diagnostic.
-    window.addEventListener("unhandledrejection", function (event) {
+    window.addEventListener("unhandledrejection", /**
+     * Affiche le motif d'un rejet de promesse non intercepté.
+     * @param {PromiseRejectionEvent} event - Événement contenant la raison du rejet.
+     * @returns {void} Affiche la raison dans le panneau de diagnostic.
+     */ function (event) {
       var reason = event && event.reason;
       showFatalError("Promesse rejetée", reason && reason.stack ? reason.stack : String(reason));
-    });
+      }
+    );
   </script>
 
   <script>
@@ -703,13 +721,19 @@
       toast: document.getElementById("toast")
     };
 
-    // Retourne le thème demandé par la configuration, avec ocean comme valeur de repli.
+    /**
+     * Retourne le thème configuré ou la palette océan si son nom est inconnu.
+     * @returns {Object} Palette de couleurs active.
+     */
     function getActiveTheme() {
       const name = String(state.config?.theme || "ocean").toLowerCase();
       return THEMES[name] || THEMES.ocean;
     }
 
-    // Applique les couleurs du thème aux propriétés CSS et à la barre de navigation du navigateur.
+    /**
+     * Applique la palette active aux variables CSS et à la couleur de thème du navigateur.
+     * @returns {void} Met à jour les styles globaux de la page.
+     */
     function applyTheme() {
       const t = getActiveTheme();
       const root = document.documentElement.style;
@@ -722,11 +746,18 @@
       if (metaTheme) metaTheme.setAttribute("content", t.primary);
     }
 
-    // La persistance peut être indisponible dans certains contextes de navigation; dans ce cas, on redemande une connexion.
+    /**
+     * Lit le pseudo de session enregistré lorsque le stockage local est disponible.
+     * @returns {string|null} Pseudo mémorisé, ou null si le stockage est inaccessible ou vide.
+     */
     function readSessionUser() {
       try { return localStorage.getItem(SESSION_STORAGE_KEY); } catch (_) { return null; }
     }
-    // Mémorise uniquement le pseudo ou l'efface à la déconnexion; un stockage bloqué ne bloque pas l'app.
+    /**
+     * Enregistre le pseudo courant ou supprime la session sans jamais stocker le mot de passe.
+     * @param {string|null} val - Pseudo à mémoriser, ou null pour effacer la session.
+     * @returns {void} Met à jour le stockage local si celui-ci est accessible.
+     */
     function writeSessionUser(val) {
       try {
         if (val) localStorage.setItem(SESSION_STORAGE_KEY, val);
@@ -734,7 +765,11 @@
       } catch (_) {}
     }
 
-    // Conserve et affiche les détails utiles au diagnostic réseau sans injecter de HTML fourni par le serveur.
+    /**
+     * Ajoute le contexte d'exécution à un diagnostic réseau et l'affiche comme texte non interprété.
+     * @param {Object} entry - Détails de l'opération réseau à consigner.
+     * @returns {void} Mémorise et affiche le diagnostic.
+     */
     function recordNetworkDiag(entry) {
       const text = JSON.stringify({
         timestamp: new Date().toISOString(),
@@ -748,7 +783,11 @@
       els.netDebugCard.classList.remove("hidden");
     }
 
-    // Produit une date locale YYYY-MM-DD, sans conversion UTC susceptible de décaler le jour.
+    /**
+     * Formate une date en YYYY-MM-DD selon le calendrier local.
+     * @param {Date} date - Date à formater.
+     * @returns {string} Date ISO locale sans décalage UTC.
+     */
     function toIsoDate(date) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -756,30 +795,61 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Retire les séparateurs ISO pour construire une clé Firebase stable.
+    /**
+     * Retire les tirets d'une date ISO pour construire une clé de réservation.
+     * @param {string} isoDate - Date au format YYYY-MM-DD.
+     * @returns {string} Date compacte composée des chiffres YYYYMMDD.
+     */
     function isoToYyyymmdd(isoDate) {
       return String(isoDate || "").replaceAll("-", "");
     }
 
-    // Une réservation est unique par date, créneau et chargeur.
+    /**
+     * Construit la clé canonique d'une réservation.
+     * @param {string} isoDate - Date du créneau au format YYYY-MM-DD.
+     * @param {string} slotId - Identifiant du créneau.
+     * @param {string} chargerId - Identifiant du chargeur.
+     * @returns {string} Clé unique date-créneau-chargeur.
+     */
     function makeBookingKey(isoDate, slotId, chargerId) {
       return `${isoToYyyymmdd(isoDate)}_${slotId}_${chargerId}`;
     }
 
-    // La règle métier autorise au plus un chargeur réservé par utilisateur et par créneau.
+    /**
+     * Indique si l'utilisateur possède déjà une réservation pour ce créneau.
+     * @param {string} date - Date du créneau au format YYYY-MM-DD.
+     * @param {string} slotId - Identifiant du créneau à vérifier.
+     * @param {string} user - Pseudo de l'utilisateur.
+     * @param {Object} [reservations=state.reservationsByKey] - Réservations à rechercher.
+     * @returns {boolean} True si une réservation correspond à l'utilisateur et au créneau.
+     */
     function hasUserBookedSlot(date, slotId, user, reservations = state.reservationsByKey) {
-      return Object.values(reservations).some(booking =>
-        booking?.date === date && booking?.slotId === slotId && booking?.user === user
+      return Object.values(reservations).some(
+        /**
+         * Compare une réservation aux trois éléments qui définissent le créneau de l'utilisateur.
+         * @param {Object} booking - Réservation examinée.
+         * @returns {boolean} True lorsque sa date, son créneau et son utilisateur correspondent.
+         */
+        booking => booking?.date === date && booking?.slotId === slotId && booking?.user === user
       );
     }
 
-    // Décale une date ISO en calendrier local (y compris lors d'un changement de mois ou d'année).
+    /**
+     * Décale une date ISO en calendrier local, y compris aux limites de mois et d'année.
+     * @param {string} isoDate - Date de départ au format YYYY-MM-DD.
+     * @param {number} deltaDays - Nombre de jours à ajouter ou soustraire.
+     * @returns {string} Date résultante au format YYYY-MM-DD.
+     */
     function addDays(isoDate, deltaDays) {
       const [y, m, d] = isoDate.split("-").map(Number);
       return toIsoDate(new Date(y, m - 1, d + deltaDays));
     }
 
-    // Convertit HH:mm en minutes depuis minuit; une valeur absente ou invalide est traitée comme 00:00.
+    /**
+     * Convertit une heure HH:mm en minutes depuis minuit.
+     * @param {string} hhmm - Heure à convertir; une valeur absente ou invalide devient 00:00.
+     * @returns {number} Nombre de minutes depuis minuit.
+     */
     function parseTimeToMinutes(hhmm) {
       const parts = String(hhmm || "00:00").split(":").map(Number);
       const h = Number.isFinite(parts[0]) ? parts[0] : 0;
@@ -787,7 +857,11 @@
       return h * 60 + m;
     }
 
-    // Si l'heure de fin précède ou égale le début, le créneau se termine le lendemain.
+    /**
+     * Calcule la durée du créneau, en considérant une fin antérieure ou égale comme le lendemain.
+     * @param {Object} slot - Créneau avec les propriétés start et end au format HH:mm.
+     * @returns {number} Durée du créneau en heures.
+     */
     function getSlotDurationHours(slot) {
       const startMin = parseTimeToMinutes(slot?.start);
       const endMin = parseTimeToMinutes(slot?.end);
@@ -795,7 +869,11 @@
       return diffMin / 60;
     }
 
-    // Affiche la durée avec une décimale et les conventions numériques françaises.
+    /**
+     * Formate la durée d'un créneau avec une décimale selon les conventions françaises.
+     * @param {Object} slot - Créneau dont la durée doit être affichée.
+     * @returns {string} Durée localisée en heures.
+     */
     function formatSlotDurationHours(slot) {
       return getSlotDurationHours(slot).toLocaleString("fr-FR", {
         minimumFractionDigits: 1,
@@ -803,7 +881,12 @@
       });
     }
 
-    // Estime l'énergie maximale théorique (puissance × durée); une puissance non numérique n'affiche aucun badge.
+    /**
+     * Estime l'énergie maximale théorique délivrable par un chargeur pendant un créneau.
+     * @param {Object} charger - Chargeur avec sa puissance en kW.
+     * @param {Object} slot - Créneau dont la durée détermine l'énergie maximale.
+     * @returns {string} Badge d'énergie localisé, ou chaîne vide si la puissance est invalide.
+     */
     function formatSlotMaxKwh(charger, slot) {
       const maxKwh = Number(charger?.powerKw) * getSlotDurationHours(slot);
       if (!Number.isFinite(maxKwh)) return "";
@@ -815,7 +898,12 @@
       return `(+${formatted} kWh max.)`;
     }
 
-    // Compare l'instant présent à la fin réelle du créneau, en tenant compte des créneaux qui passent minuit.
+    /**
+     * Indique si l'heure de fin réelle du créneau est passée, même s'il traverse minuit.
+     * @param {string} isoDate - Date de début du créneau au format YYYY-MM-DD.
+     * @param {Object} slot - Créneau contenant les heures start et end.
+     * @returns {boolean} True si le créneau est terminé.
+     */
     function isSlotExpired(isoDate, slot) {
       const [y, m, d] = isoDate.split("-").map(Number);
       const startMin = parseTimeToMinutes(slot?.start);
@@ -827,27 +915,50 @@
       return new Date() >= endDate;
     }
 
-    // Formate le jour de l'agenda pour ses en-têtes compacts.
+    /**
+     * Formate une date pour les en-têtes compacts de l'agenda.
+     * @param {string} isoDate - Date au format YYYY-MM-DD.
+     * @returns {string} Date courte localisée en français.
+     */
     function formatShortDate(isoDate) {
       const [y, m, d] = isoDate.split("-").map(Number);
       return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
     }
 
-    // Formate la date sélectionnée dans la bannière avec le nom complet du jour.
+    /**
+     * Formate la date sélectionnée avec le nom complet du jour pour la bannière.
+     * @param {string} isoDate - Date au format YYYY-MM-DD.
+     * @returns {string} Date longue localisée en français.
+     */
     function formatLongDate(isoDate) {
       const [y, m, d] = isoDate.split("-").map(Number);
       return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     }
 
-    // Remplace le message précédent et masque automatiquement la notification après 2,8 secondes.
+    /**
+     * Affiche un message temporaire et remplace toute notification déjà visible.
+     * @param {string} message - Texte de notification à afficher.
+     * @returns {void} Met à jour la notification et programme son masquage.
+     */
     function showToast(message) {
       els.toast.textContent = message;
       els.toast.classList.remove("hidden");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => els.toast.classList.add("hidden"), 2800);
+      showToast._timer = setTimeout(
+        /**
+         * Masque la notification après sa durée d'affichage.
+         * @returns {void} Cache l'élément de notification.
+         */
+        () => els.toast.classList.add("hidden"),
+        2800
+      );
     }
 
-    // Échappe les caractères HTML avant d'insérer des valeurs de configuration ou de réservation dans un gabarit.
+    /**
+     * Échappe les caractères spéciaux avant d'insérer une valeur dans du HTML.
+     * @param {unknown} str - Valeur à convertir et à échapper.
+     * @returns {string} Texte sans caractères HTML interprétables.
+     */
     function escapeHtml(str) {
       return String(str ?? "")
         .replaceAll("&", "&amp;")
@@ -856,22 +967,43 @@
         .replaceAll('"', "&quot;");
     }
 
-    // Vérifie les tailles de listes et les champs numériques requis avant de construire l'interface.
+    /**
+     * Vérifie la structure et les contraintes minimales de la configuration de l'application.
+     * @param {Object|null} cfg - Configuration à valider.
+     * @returns {string[]} Messages décrivant les contraintes non respectées.
+     */
     function validateConfig(cfg) {
       const errors = [];
       if (!cfg || typeof cfg !== "object") errors.push("La racine du JSON doit être un objet.");
       if (!Array.isArray(cfg?.users) || cfg.users.length < 2 || cfg.users.length > 6) errors.push("users : 2 à 6 requis.");
       if (!Array.isArray(cfg?.chargers) || cfg.chargers.length !== 2) errors.push("chargers : 2 requis.");
-      if (cfg?.chargers?.some(c => !(Number(c?.powerKw) > 0))) errors.push("chargers[].powerKw : > 0 requis.");
+      if (cfg?.chargers?.some(
+        /**
+         * Détecte un chargeur dont la puissance n'est pas strictement positive.
+         * @param {Object} charger - Chargeur à valider.
+         * @returns {boolean} True si la puissance du chargeur est invalide.
+         */
+        charger => !(Number(charger?.powerKw) > 0)
+      )) errors.push("chargers[].powerKw : > 0 requis.");
       if (!Array.isArray(cfg?.slots) || cfg.slots.length < 1 || cfg.slots.length > 2) errors.push("slots : 1 ou 2 requis.");
       if (!Array.isArray(cfg?.vehicles) || cfg.vehicles.length < 1 || cfg.vehicles.length > 6) errors.push("vehicles : 1 à 6 requis.");
-      if (cfg?.vehicles?.some(v => !v?.name || !(Number(v?.batteryKwh) > 0))) errors.push("vehicles[].name et batteryKwh (> 0) requis.");
+      if (cfg?.vehicles?.some(
+        /**
+         * Détecte un véhicule sans nom ou sans capacité de batterie positive.
+         * @param {Object} vehicle - Véhicule à valider.
+         * @returns {boolean} True si un champ requis est absent ou invalide.
+         */
+        vehicle => !vehicle?.name || !(Number(vehicle?.batteryKwh) > 0)
+      )) errors.push("vehicles[].name et batteryKwh (> 0) requis.");
       const dbUrl = (cfg?.firebaseDbUrl || FIREBASE_DB_URL_FALLBACK || "").trim();
       if (!dbUrl) errors.push("firebaseDbUrl obligatoire.");
       return errors;
     }
 
-    // Recharge la configuration sans cache afin que les changements publiés soient pris en compte immédiatement.
+    /**
+     * Charge sans cache, analyse et valide la configuration publique de l'application.
+     * @returns {Promise<Object>} Configuration validée.
+     */
     async function loadConfig() {
       const urlWithBust = `${CONFIG_URL}${CONFIG_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
       const res = await fetch(urlWithBust, { cache: "no-store" });
@@ -883,7 +1015,10 @@
       return parsed;
     }
 
-    // Normalise l'URL fournie (sans slash final) et ajoute le chemin partagé des réservations.
+    /**
+     * Construit l'URL de base du nœud de réservations Firebase.
+     * @returns {string} URL sans slash final avant le suffixe JSON.
+     */
     function getFirebaseBaseUrl() {
       const base = (state.config?.firebaseDbUrl || FIREBASE_DB_URL_FALLBACK || "")
         .trim()
@@ -891,60 +1026,101 @@
       return `${base}/${FIREBASE_NODE}`;
     }
 
-    // Retourne l'URL du nœud complet ou d'une réservation, en encodant la clé destinée au chemin.
+    /**
+     * Construit l'URL du nœud Firebase complet ou d'une réservation précise.
+     * @param {string|null} [key=null] - Clé de réservation à encoder dans le chemin.
+     * @returns {string} URL Firebase terminée par .json.
+     */
     function getFirebaseReservationsUrl(key = null) {
       const base = getFirebaseBaseUrl();
       if (key) return `${base}/${encodeURIComponent(key)}.json`;
       return `${base}.json`;
     }
 
-    // Calcule la borne de rétention au format ISO, comparable lexicalement aux dates des réservations.
+    /**
+     * Calcule la date minimale conservée selon la période de rétention configurée.
+     * @returns {string} Date de coupure au format YYYY-MM-DD.
+     */
     function getCutoffIsoDate() {
       return addDays(toIsoDate(new Date()), -HISTORY_RETENTION_DAYS);
     }
 
-    // Ramène les anciennes données en tableau et le format objet courant à une map indexée par clé canonique.
+    /**
+     * Normalise les réservations historiques ou courantes dans une map indexée par clé.
+     * @param {Object|Array|null} rawData - Données brutes reçues de Firebase.
+     * @returns {Object} Réservations normalisées par clé canonique.
+     */
     function normalizeReservationsMap(rawData) {
       const map = {};
       if (!rawData) return map;
 
       if (Array.isArray(rawData)) {
-        rawData.forEach(item => {
+        rawData.forEach(
+          /**
+           * Ajoute à la map les anciennes réservations possédant les champs de clé requis.
+           * @param {Object} item - Réservation issue de l'ancien tableau.
+           * @returns {void} Ajoute l'entrée valide à la map normalisée.
+           */
+          item => {
           if (item && item.date && item.slotId && item.chargerId) {
             map[makeBookingKey(item.date, item.slotId, item.chargerId)] = item;
           }
-        });
+          }
+        );
         return map;
       }
 
       if (typeof rawData === "object") {
-        Object.entries(rawData).forEach(([key, item]) => {
+        Object.entries(rawData).forEach(
+          /**
+           * Normalise chaque entrée objet tout en préservant les anciennes clés non dérivables.
+           * @param {Array} entry - Paire composée de la clé et de la valeur Firebase.
+           * @returns {void} Ajoute l'entrée valide à la map normalisée.
+           */
+          entry => {
+          const [key, item] = entry;
           if (!item || typeof item !== "object") return;
           const normalizedKey = item.date && item.slotId && item.chargerId
             ? makeBookingKey(item.date, item.slotId, item.chargerId)
             : key;
           map[normalizedKey] = item;
-        });
+          }
+        );
       }
       return map;
     }
 
-    // Sépare les entrées à conserver des clés obsolètes; l'appelant décide ensuite s'il faut les supprimer du serveur.
+    /**
+     * Sépare les réservations encore valides des clés expirées ou incomplètes.
+     * @param {Object} map - Réservations indexées par clé.
+     * @returns {{cleaned: Object, expiredKeys: string[]}} Réservations valides et clés à purger.
+     */
     function purgeExpiredEntries(map) {
       const cutoff = getCutoffIsoDate();
       const cleaned = {};
       const expiredKeys = [];
-      Object.entries(map).forEach(([key, item]) => {
+      Object.entries(map).forEach(
+        /**
+         * Classe une réservation selon sa date et la présence de ses données essentielles.
+         * @param {Array} entry - Paire composée de la clé et de la réservation.
+         * @returns {void} Ajoute la clé à la liste expirée ou l'entrée aux réservations conservées.
+         */
+        entry => {
+        const [key, item] = entry;
         if (!item || !item.date || item.date < cutoff) {
           expiredKeys.push(key);
         } else {
           cleaned[key] = item;
         }
-      });
+        }
+      );
       return { cleaned, expiredKeys };
     }
 
-    // Lit Firebase sans cache et journalise séparément les erreurs réseau et les réponses HTTP non réussies.
+    /**
+     * Lit et normalise les réservations Firebase en signalant les erreurs réseau et HTTP.
+     * @returns {Promise<Object>} Réservations courantes indexées par clé.
+     */
     async function fetchReservationsMap() {
       const url = getFirebaseReservationsUrl();
       let res;
@@ -963,7 +1139,11 @@
       return normalizeReservationsMap(data);
     }
 
-    // Supprime une réservation précise; une erreur HTTP ou réseau remonte à l'action appelante.
+    /**
+     * Supprime une réservation Firebase et propage les erreurs réseau ou HTTP.
+     * @param {string} key - Clé Firebase de la réservation à supprimer.
+     * @returns {Promise<void>} Résout une fois la suppression confirmée.
+     */
     async function deleteFirebaseKey(key) {
       const url = getFirebaseReservationsUrl(key);
       let res;
@@ -980,7 +1160,12 @@
       }
     }
 
-    // Écrit une réservation complète sur sa clé; PUT rend l'opération idempotente pour cette clé.
+    /**
+     * Écrit une réservation complète sur sa clé Firebase avec une requête idempotente.
+     * @param {string} key - Clé Firebase de la réservation.
+     * @param {Object} booking - Données de réservation à sérialiser.
+     * @returns {Promise<void>} Résout une fois l'écriture confirmée.
+     */
     async function putFirebaseBooking(key, booking) {
       const url = getFirebaseReservationsUrl(key);
       const body = JSON.stringify(booking);
@@ -1002,16 +1187,30 @@
       }
     }
 
-    // Synchronise la purge locale avec Firebase avant de retourner la map encore valide.
+    /**
+     * Supprime du serveur les clés expirées avant de retourner les réservations valides.
+     * @param {Object} map - Réservations obtenues lors de la synchronisation.
+     * @returns {Promise<Object>} Réservations conservées après purge serveur.
+     */
     async function purgeExpiredOnServer(map) {
       const { cleaned, expiredKeys } = purgeExpiredEntries(map);
       if (expiredKeys.length > 0) {
-        await Promise.all(expiredKeys.map(k => deleteFirebaseKey(k)));
+        await Promise.all(expiredKeys.map(
+          /**
+           * Démarre la suppression Firebase d'une clé expirée.
+           * @param {string} key - Clé de réservation à supprimer.
+           * @returns {Promise<void>} Résout lorsque cette clé est supprimée.
+           */
+          key => deleteFirebaseKey(key)
+        ));
       }
       return cleaned;
     }
 
-    // Affiche l'heure du dernier succès et le nombre de réservations actuellement chargées.
+    /**
+     * Affiche l'heure de la dernière synchronisation réussie et le nombre de réservations chargées.
+     * @returns {void} Met à jour l'étiquette de synchronisation.
+     */
     function updateSyncLabel() {
       const count = Object.keys(state.reservationsByKey).length;
       const time = state.lastSync
@@ -1020,77 +1219,137 @@
       els.syncStatusLabel.textContent = `Synchro : ${time} (${count} rés.)`;
     }
 
-    // Réinitialise l'écran de connexion et construit la liste depuis la configuration échappée.
+    /**
+     * Affiche le formulaire de connexion et remplit la liste avec les pseudos échappés.
+     * @returns {void} Réinitialise et affiche l'écran de connexion.
+     */
     function renderLogin() {
       els.debugSection.classList.add("hidden");
       els.appSection.classList.add("hidden");
       els.loginSection.classList.remove("hidden");
       els.btnLogout.classList.add("hidden");
       els.userSelect.innerHTML = state.config.users
-        .map(u => `<option value="${escapeHtml(u.pseudo)}">${escapeHtml(u.pseudo)}</option>`)
+        .map(
+          /**
+           * Produit une option de liste dont le pseudo est échappé pour le HTML.
+           * @param {Object} user - Utilisateur de la configuration.
+           * @returns {string} Élément option sûr contenant le pseudo.
+           */
+          user => `<option value="${escapeHtml(user.pseudo)}">${escapeHtml(user.pseudo)}</option>`
+        )
         .join("");
       els.passwordInput.value = "";
       els.loginError.textContent = "";
     }
 
-    // Réutilise les couleurs de la palette si la configuration contient plus de chargeurs que de couleurs.
+    /**
+     * Retourne la palette du chargeur correspondant en réutilisant les couleurs disponibles.
+     * @param {number} chargerIndex - Index du chargeur dans la configuration.
+     * @returns {Object} Couleurs du thème pour ce chargeur.
+     */
     function getChargerTheme(chargerIndex) {
       const palette = getActiveTheme().chargers;
       return palette[chargerIndex % palette.length];
     }
 
-    // Formate la puissance avec une décimale et l'unité kW.
+    /**
+     * Formate une puissance en kilowatts avec une décimale.
+     * @param {number|string} powerKw - Puissance à afficher.
+     * @returns {string} Puissance localisée suivie de l'unité kW.
+     */
     function formatPowerKw(powerKw) {
       const n = Number(powerKw);
       return `${n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kW`;
     }
 
-    // Garde plus de précision pour les petits pourcentages afin d'éviter de les arrondir à zéro.
+    /**
+     * Formate un pourcentage en conservant davantage de précision pour les petites valeurs.
+     * @param {number} value - Pourcentage à formater.
+     * @returns {string} Pourcentage localisé sans zéros décimaux superflus.
+     */
     function formatPercentage(value) {
       const rounded = value >= 10 ? value.toFixed(1) : value.toFixed(2);
       return Number(rounded).toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
-    // Estime la progression de charge en % de batterie par heure, sans tenir compte des pertes.
+    /**
+     * Estime le taux théorique de charge en pourcentage de batterie par heure.
+     * @param {number|string} powerKw - Puissance du chargeur en kW.
+     * @param {number|string} batteryKwh - Capacité de la batterie en kWh.
+     * @returns {string} Taux de charge affiché en pourcentage par heure.
+     */
     function formatChargeRatePctPerHour(powerKw, batteryKwh) {
       return `+${formatPercentage((Number(powerKw) / Number(batteryKwh)) * 100)}%/h`;
     }
 
-    // Estime le pourcentage théorique ajouté sur toute la durée du créneau.
+    /**
+     * Estime le pourcentage théorique ajouté à la batterie pendant un créneau.
+     * @param {number|string} powerKw - Puissance du chargeur en kW.
+     * @param {number|string} batteryKwh - Capacité de la batterie en kWh.
+     * @param {Object} slot - Créneau dont la durée détermine l'énergie fournie.
+     * @returns {string} Pourcentage théorique ajouté, formaté pour l'interface.
+     */
     function formatSlotChargePct(powerKw, batteryKwh, slot) {
       const chargedPct = (Number(powerKw) * getSlotDurationHours(slot) / Number(batteryKwh)) * 100;
       return `+${formatPercentage(chargedPct)}%`;
     }
 
-    // Affiche puissance, description et estimations de charge pour chaque véhicule et créneau.
+    /**
+     * Construit la légende des chargeurs avec puissance et estimations par véhicule et créneau.
+     * @returns {void} Met à jour le contenu de la légende des chargeurs.
+     */
     function renderChargersLegend() {
       const vehicles = state.config.vehicles || [];
       const slots = state.config.slots || [];
-      els.chargersLegend.innerHTML = state.config.chargers.map((c, idx) => {
+      els.chargersLegend.innerHTML = state.config.chargers.map(
+        /**
+         * Construit la carte d'un chargeur et les estimations de charge de ses véhicules.
+         * @param {Object} charger - Chargeur affiché dans la légende.
+         * @param {number} idx - Index utilisé pour sélectionner sa palette.
+         * @returns {string} Fragment HTML complet de la carte du chargeur.
+         */
+        (charger, idx) => {
         const theme = getChargerTheme(idx);
-        const slotHeadingsHtml = slots.map(slot =>
-          `<span class="vehicle-rate-slot-heading">${escapeHtml(slot.label || slot.id)}</span>`
+        const slotHeadingsHtml = slots.map(
+          /**
+           * Crée l'en-tête d'une colonne de créneau dans le tableau de charge.
+           * @param {Object} slot - Créneau dont le libellé est affiché.
+           * @returns {string} Fragment HTML échappé de l'en-tête.
+           */
+          slot => `<span class="vehicle-rate-slot-heading">${escapeHtml(slot.label || slot.id)}</span>`
         ).join("");
-        const vehicleItemsHtml = vehicles.map(v => {
-          const slotValuesHtml = slots.map(slot =>
-            `<span class="vehicle-rate-slot-val">${escapeHtml(formatSlotChargePct(c.powerKw, v.batteryKwh, slot))}</span>`
+        const vehicleItemsHtml = vehicles.map(
+          /**
+           * Construit la ligne d'estimations de charge d'un véhicule.
+           * @param {Object} vehicle - Véhicule dont la capacité sert au calcul.
+           * @returns {string} Fragment HTML de la ligne du véhicule.
+           */
+          vehicle => {
+          const slotValuesHtml = slots.map(
+            /**
+             * Calcule et affiche la part de batterie ajoutée pendant un créneau.
+             * @param {Object} slot - Créneau évalué.
+             * @returns {string} Fragment HTML du pourcentage estimé.
+             */
+            slot => `<span class="vehicle-rate-slot-val">${escapeHtml(formatSlotChargePct(charger.powerKw, vehicle.batteryKwh, slot))}</span>`
           ).join("");
           return `
             <div class="vehicle-rate-item">
-              <span class="vehicle-rate-name">${escapeHtml(v.name)}</span>
+              <span class="vehicle-rate-name">${escapeHtml(vehicle.name)}</span>
               ${slotValuesHtml}
-              <span class="vehicle-rate-val">${escapeHtml(formatChargeRatePctPerHour(c.powerKw, v.batteryKwh))}</span>
+              <span class="vehicle-rate-val">${escapeHtml(formatChargeRatePctPerHour(charger.powerKw, vehicle.batteryKwh))}</span>
             </div>
           `;
-        }).join("");
+          }
+        ).join("");
 
         return `
           <div class="charger-chip" style="--charger-color:${theme.color};--charger-soft:${theme.soft};--charger-border:${theme.border};">
             <div class="charger-chip-head">
-              <strong>${escapeHtml(c.name)}</strong>
-              <span class="charger-power-badge">${escapeHtml(formatPowerKw(c.powerKw))}</span>
+              <strong>${escapeHtml(charger.name)}</strong>
+              <span class="charger-power-badge">${escapeHtml(formatPowerKw(charger.powerKw))}</span>
             </div>
-            ${c.description ? `<span class="charger-desc">${escapeHtml(c.description)}</span>` : ""}
+            ${charger.description ? `<span class="charger-desc">${escapeHtml(charger.description)}</span>` : ""}
             <div class="vehicle-rates" style="--slot-count:${slots.length};">
               <div class="vehicle-rate-item">
                 <span></span>
@@ -1101,10 +1360,14 @@
             </div>
           </div>
         `;
-      }).join("");
+        }
+      ).join("");
     }
 
-    // Bloque la navigation pendant les échanges afin d'éviter des rendus concurrents.
+    /**
+     * Désactive les commandes de navigation pendant une opération asynchrone.
+     * @returns {void} Synchronise l'état des boutons avec l'indicateur busy.
+     */
     function updateNavButtons() {
       const disabled = state.busy;
       els.btnPrevDay.disabled = disabled;
@@ -1114,7 +1377,10 @@
       els.btnToday.disabled = disabled;
     }
 
-    // Centre horizontalement le jour sélectionné sans déplacer la page ni animer le défilement.
+    /**
+     * Centre horizontalement la carte du jour sélectionné sans déplacer la page.
+     * @returns {void} Ajuste le défilement de l'agenda si la carte n'est pas centrée.
+     */
     function scrollSelectedDayIntoView() {
       const selectedEl = els.agendaGrid.querySelector(`.day-col[data-date="${state.selectedDate}"]`);
       if (!selectedEl) return;
@@ -1134,12 +1400,24 @@
         left: els.agendaScroll.scrollLeft + delta,
         behavior: "auto"
       });
-      agendaProgrammaticScrollTimeout = setTimeout(() => {
+      agendaProgrammaticScrollTimeout = setTimeout(
+        /**
+         * Termine le verrou empêchant un défilement programmatique de modifier la sélection.
+         * @returns {void} Réactive la sélection déclenchée par le défilement.
+         */
+        () => {
         agendaProgrammaticScroll = false;
         agendaProgrammaticScrollTimeout = null;
-      }, 250);
+        },
+        250
+      );
     }
 
+    /**
+     * Sélectionne une date, reconstruit l'agenda et centre sa carte.
+     * @param {string} date - Date à sélectionner au format YYYY-MM-DD.
+     * @returns {void} Met à jour la sélection et la position de défilement.
+     */
     function selectDateAndScroll(date) {
       clearTimeout(agendaScrollTimeout);
       agendaScrollTimeout = null;
@@ -1148,16 +1426,28 @@
       scrollSelectedDayIntoView();
     }
 
-    // Sélectionne le jour le plus proche du centre après l'arrêt du défilement horizontal.
+    /**
+     * Sélectionne la carte de jour la plus proche du centre de la zone de défilement.
+     * @returns {void} Met à jour l'agenda si le jour central a changé.
+     */
     function selectCenteredDay() {
       const scrollBounds = els.agendaScroll.getBoundingClientRect();
       const centerX = scrollBounds.left + scrollBounds.width / 2;
       const centeredDay = [...els.agendaGrid.querySelectorAll(".day-col[data-date]")]
-        .reduce((nearest, day) => {
+        .reduce(
+          /**
+           * Conserve la carte la plus proche du centre horizontal de l'agenda.
+           * @param {Object|null} nearest - Meilleure carte trouvée jusqu'ici et sa distance.
+           * @param {HTMLElement} day - Carte examinée.
+           * @returns {Object} Carte la plus proche avec sa distance au centre.
+           */
+          (nearest, day) => {
           const bounds = day.getBoundingClientRect();
           const distance = Math.abs(bounds.left + bounds.width / 2 - centerX);
           return !nearest || distance < nearest.distance ? { day, distance } : nearest;
-        }, null)?.day;
+          },
+          null
+        )?.day;
 
       if (!centeredDay || centeredDay.dataset.date === state.selectedDate) return;
       state.selectedDate = centeredDay.dataset.date;
@@ -1165,16 +1455,30 @@
       scrollSelectedDayIntoView();
     }
 
+    /**
+     * Diffère la sélection du jour central jusqu'à la fin du défilement manuel.
+     * @returns {void} Programme ou ignore la sélection selon l'origine du défilement.
+     */
     function scheduleCenteredDaySelection() {
       if (agendaProgrammaticScroll) return;
       clearTimeout(agendaScrollTimeout);
-      agendaScrollTimeout = setTimeout(() => {
+      agendaScrollTimeout = setTimeout(
+        /**
+         * Sélectionne le jour actuellement centré une fois le défilement stabilisé.
+         * @returns {void} Met à jour la sélection de l'agenda.
+         */
+        () => {
         agendaScrollTimeout = null;
         selectCenteredDay();
-      }, 150);
+        },
+        150
+      );
     }
 
-    // Reconstruit la fenêtre de jours autour de la date choisie et applique les règles d'affichage des réservations.
+    /**
+     * Reconstruit les cartes de l'agenda autour de la date sélectionnée.
+     * @returns {void} Met à jour la bannière, les commandes et les réservations affichées.
+     */
     function renderAgenda() {
       const days = [];
       for (let offset = -SCROLL_RANGE_DAYS; offset <= SCROLL_RANGE_DAYS; offset++) {
@@ -1186,22 +1490,53 @@
       updateSyncLabel();
       updateNavButtons();
 
-      els.agendaGrid.innerHTML = days.map(date => {
+      els.agendaGrid.innerHTML = days.map(
+        /**
+         * Construit une carte de jour avec ses créneaux et disponibilités.
+         * @param {string} date - Date de la carte au format YYYY-MM-DD.
+         * @returns {string} Fragment HTML complet de la carte de jour.
+         */
+        date => {
         const isSelected = date === state.selectedDate;
-        const slotsHtml = state.config.slots.map(slot => {
+        const slotsHtml = state.config.slots.map(
+          /**
+           * Construit le bloc d'un créneau et résume les réservations associées.
+           * @param {Object} slot - Créneau affiché dans la journée.
+           * @returns {string} Fragment HTML du créneau et de ses chargeurs.
+           */
+          slot => {
           const expired = isSlotExpired(date, slot);
-          const userBooking = Object.values(state.reservationsByKey).find(booking =>
-            booking?.date === date && booking?.slotId === slot.id && booking?.user === state.currentUser
+          const userBooking = Object.values(state.reservationsByKey).find(
+            /**
+             * Recherche la réservation du créneau détenue par l'utilisateur courant.
+             * @param {Object} booking - Réservation examinée.
+             * @returns {boolean} True si la date, le créneau et le pseudo correspondent.
+             */
+            booking => booking?.date === date && booking?.slotId === slot.id && booking?.user === state.currentUser
           );
           const userHasBookedSlot = Boolean(userBooking);
           const bookedChargerIndex = userBooking
-            ? state.config.chargers.findIndex(charger => charger.id === userBooking.chargerId)
+            ? state.config.chargers.findIndex(
+              /**
+               * Trouve l'index du chargeur mentionné par la réservation personnelle.
+               * @param {Object} charger - Chargeur examiné.
+               * @returns {boolean} True si son identifiant correspond à la réservation.
+               */
+              charger => charger.id === userBooking.chargerId
+            )
             : -1;
           const bookedChargerTheme = bookedChargerIndex >= 0 ? getChargerTheme(bookedChargerIndex) : null;
           const slotHighlightStyle = bookedChargerTheme
             ? ` style="--slot-booking-color:${bookedChargerTheme.color};--slot-booking-highlight:${bookedChargerTheme.highlight || bookedChargerTheme.border};"`
             : "";
-          const chargersHtml = state.config.chargers.map((charger, cIdx) => {
+          const chargersHtml = state.config.chargers.map(
+            /**
+             * Construit la ligne d'un chargeur et son action de réservation ou d'annulation.
+             * @param {Object} charger - Chargeur affiché dans le créneau.
+             * @param {number} cIdx - Index utilisé pour récupérer ses couleurs.
+             * @returns {string} Fragment HTML de la ligne et de son action.
+             */
+            (charger, cIdx) => {
             const theme = getChargerTheme(cIdx);
             const key = makeBookingKey(date, slot.id, charger.id);
             const booking = state.reservationsByKey[key];
@@ -1266,7 +1601,12 @@
       }).join("");
     }
 
-    // Recharge l'état depuis Firebase, purge l'historique ancien puis restaure l'interface même en cas d'erreur.
+    /**
+     * Recharge les réservations, purge les anciennes entrées et restaure l'interface en cas d'erreur.
+     * @param {boolean} [showFeedback=false] - Indique si un succès doit produire une notification.
+     * @param {boolean} [shouldScroll=false] - Indique si le jour sélectionné doit être recentré.
+     * @returns {Promise<void>} Résout après la fin de la synchronisation et du rendu.
+     */
     async function refreshReservations(showFeedback = false, shouldScroll = false) {
       state.busy = true;
       renderAgenda();
@@ -1284,14 +1624,25 @@
       }
     }
 
-    // Délégation des clics: relit l'état serveur avant chaque écriture pour limiter les réservations concurrentes.
+    /**
+     * Traite les clics de réservation, d'annulation et de sélection d'une carte de jour.
+     * @param {MouseEvent} e - Événement de clic délégué depuis la grille de l'agenda.
+     * @returns {Promise<void>} Résout après le traitement éventuel de l'action.
+     */
     async function handleAgendaAction(e) {
       const btn = e.target.closest("button[data-action]");
       if (btn) {
         e.stopPropagation();
         if (state.busy) return;
         const { action, date, slot, charger } = btn.dataset;
-        const slotCfg = state.config.slots.find(s => s.id === slot);
+        const slotCfg = state.config.slots.find(
+          /**
+           * Résout la configuration du créneau transmis par le bouton d'action.
+           * @param {Object} candidate - Créneau examiné.
+           * @returns {boolean} True si son identifiant correspond à l'action.
+           */
+          candidate => candidate.id === slot
+        );
         if (isSlotExpired(date, slotCfg)) {
           showToast("Ce créneau est déjà terminé");
           return;
@@ -1353,7 +1704,10 @@
       }
     }
 
-    // Bascule vers l'agenda, construit la légende et déclenche la première synchronisation.
+    /**
+     * Affiche l'application après connexion et déclenche son premier chargement de réservations.
+     * @returns {void} Initialise le thème, la légende et l'agenda.
+     */
     function enterApp() {
       applyTheme();
       els.debugSection.classList.add("hidden");
@@ -1364,40 +1718,90 @@
       refreshReservations(false, true);
     }
 
-    // Branche les actions de connexion, diagnostic et navigation; les clics d'agenda sont délégués à son conteneur.
+    /**
+     * Branche les événements de connexion, diagnostic, navigation et grille de l'agenda.
+     * @returns {void} Installe les gestionnaires d'événements de l'application.
+     */
     function bindEvents() {
-      els.loginForm.addEventListener("submit", e => {
+      els.loginForm.addEventListener("submit",
+        /**
+         * Valide les identifiants saisis puis ouvre l'application si la connexion réussit.
+         * @param {SubmitEvent} e - Événement de soumission du formulaire.
+         * @returns {void} Affiche une erreur ou démarre la session.
+         */
+        e => {
         e.preventDefault();
-        const match = state.config.users.find(u => u.pseudo === els.userSelect.value && u.password === els.passwordInput.value);
+        const match = state.config.users.find(
+          /**
+           * Recherche l'utilisateur correspondant au pseudo et au mot de passe saisis.
+           * @param {Object} user - Utilisateur de la configuration.
+           * @returns {boolean} True lorsque les deux identifiants correspondent.
+           */
+          user => user.pseudo === els.userSelect.value && user.password === els.passwordInput.value
+        );
         if (!match) { els.loginError.textContent = "Pseudo ou mot de passe incorrect."; return; }
         state.currentUser = match.pseudo;
         writeSessionUser(match.pseudo);
         enterApp();
       });
 
-      els.btnLogout.addEventListener("click", () => { state.currentUser = null; writeSessionUser(null); renderLogin(); });
-      els.btnHideDiag.addEventListener("click", () => els.netDebugCard.classList.add("hidden"));
-      els.btnCopyDiag.addEventListener("click", async () => {
+      els.btnLogout.addEventListener("click", /**
+       * Efface l'utilisateur courant et retourne à l'écran de connexion.
+       * @returns {void} Ferme la session et affiche le formulaire.
+       */ () => { state.currentUser = null; writeSessionUser(null); renderLogin(); });
+      els.btnHideDiag.addEventListener("click", /**
+       * Masque le panneau de diagnostic réseau.
+       * @returns {void} Cache la carte de diagnostic.
+       */ () => els.netDebugCard.classList.add("hidden"));
+      els.btnCopyDiag.addEventListener("click", /**
+       * Copie le diagnostic réseau si le navigateur autorise l'accès au presse-papiers.
+       * @returns {Promise<void>} Affiche le succès ou demande une copie manuelle.
+       */ async () => {
         try { await navigator.clipboard.writeText(state.lastDiagText); showToast("Diagnostic copié"); }
         catch { showToast("Copie manuelle requise"); }
       });
 
-      els.btnPrevWeek.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, -7)));
-      els.btnPrevDay.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, -1)));
-      els.btnToday.addEventListener("click", () => selectDateAndScroll(toIsoDate(new Date())));
-      els.btnNextDay.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, 1)));
-      els.btnNextWeek.addEventListener("click", () => selectDateAndScroll(addDays(state.selectedDate, 7)));
+      els.btnPrevWeek.addEventListener("click", /**
+       * Décale la sélection d'une semaine vers le passé.
+       * @returns {void} Met à jour la date sélectionnée et son centrage.
+       */ () => selectDateAndScroll(addDays(state.selectedDate, -7)));
+      els.btnPrevDay.addEventListener("click", /**
+       * Décale la sélection d'un jour vers le passé.
+       * @returns {void} Met à jour la date sélectionnée et son centrage.
+       */ () => selectDateAndScroll(addDays(state.selectedDate, -1)));
+      els.btnToday.addEventListener("click", /**
+       * Sélectionne la date locale du jour.
+       * @returns {void} Met à jour la date sélectionnée et son centrage.
+       */ () => selectDateAndScroll(toIsoDate(new Date())));
+      els.btnNextDay.addEventListener("click", /**
+       * Décale la sélection d'un jour vers le futur.
+       * @returns {void} Met à jour la date sélectionnée et son centrage.
+       */ () => selectDateAndScroll(addDays(state.selectedDate, 1)));
+      els.btnNextWeek.addEventListener("click", /**
+       * Décale la sélection d'une semaine vers le futur.
+       * @returns {void} Met à jour la date sélectionnée et son centrage.
+       */ () => selectDateAndScroll(addDays(state.selectedDate, 7)));
       els.agendaScroll.addEventListener("scroll", scheduleCenteredDaySelection, { passive: true });
       els.agendaGrid.addEventListener("click", handleAgendaAction);
     }
 
-    // Charge et valide la configuration avant de restaurer la session ou d'afficher la connexion.
+    /**
+     * Charge la configuration puis restaure une session valide ou affiche la connexion.
+     * @returns {Promise<void>} Résout après l'initialisation ou affiche une erreur fatale.
+     */
     async function init() {
       try {
         state.config = await loadConfig();
         applyTheme();
         const savedPseudo = readSessionUser();
-        if (savedPseudo && state.config.users.some(u => u.pseudo === savedPseudo)) {
+        if (savedPseudo && state.config.users.some(
+          /**
+           * Vérifie que le pseudo mémorisé existe toujours dans la configuration chargée.
+           * @param {Object} user - Utilisateur configuré.
+           * @returns {boolean} True si le pseudo correspond à l'entrée.
+           */
+          user => user.pseudo === savedPseudo
+        )) {
           state.currentUser = savedPseudo;
           enterApp();
         } else {
