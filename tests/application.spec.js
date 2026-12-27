@@ -142,7 +142,13 @@ test("books a free charger, blocks another booking in the same slot, then cancel
   await login(page);
   await page.locator('#agendaGrid [data-date="2026-12-29"] [data-action="book"][data-charger="Borne"]').click();
   await expect(page.locator("#toast")).toContainText("Réservation enregistrée");
-  await expect(page.locator('#agendaGrid [data-date="2026-12-29"] [data-action="book"][data-charger="Mobile"]')).toBeDisabled();
+  const unavailableRow = page.locator('#agendaGrid [data-date="2026-12-29"] [data-action="book"][data-charger="Mobile"]').locator("xpath=..");
+  await expect(unavailableRow.locator("[data-action='book']")).toBeDisabled();
+  await expect(unavailableRow).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(unavailableRow).toHaveCSS("border-left-width", "4px");
+  await expect(unavailableRow).toHaveCSS("border-top-width", "1px");
+  const bookedRow = page.locator('#agendaGrid [data-date="2026-12-29"] [data-action="cancel"]').locator("xpath=..");
+  await expect(bookedRow).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(page.locator('#agendaGrid [data-date="2026-12-29"] .booking-mine')).toHaveText("Réservé par vous");
   expect(Object.keys(backend.reservations)).toEqual(["20261229_HC1_Borne"]);
 
